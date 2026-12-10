@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free SAT Vocabulary Flashcards | Stacked</title>
   <meta name="description" content="Free SAT vocabulary flashcards. 50 essential high-frequency SAT words with definitions. Study online or import into the Stacked app instantly." />
   <meta name="keywords" content="SAT vocabulary, SAT vocab flashcards, SAT words, SAT prep, SAT study cards" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -271,60 +272,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "SAT Vocabulary", "cards": [["Aberration", "A departure from what is normal or expected"], ["Abscond", "To leave hurriedly and secretly to escape detection"], ["Acumen", "The ability to make good judgments and quick decisions"], ["Admonish", "To warn or reprimand firmly"], ["Aesthetic", "Concerned with beauty or the appreciation of beauty"], ["Ambiguous", "Open to more than one interpretation; unclear"], ["Ameliorate", "To make something bad or unsatisfactory better"], ["Anachronism", "Something belonging to a different time period"], ["Antipathy", "A deep-seated feeling of dislike or aversion"], ["Apathy", "Lack of interest, enthusiasm, or concern"], ["Arcane", "Understood by few; mysterious or secret"], ["Arduous", "Involving or requiring strenuous effort; difficult"], ["Articulate", "Having or showing the ability to speak fluently and clearly"], ["Audacious", "Showing a willingness to take bold risks"], ["Auspicious", "Conducive to success; favorable"], ["Benevolent", "Well-meaning and kindly; generous"], ["Bolster", "To support or strengthen; to prop up"], ["Cacophony", "A harsh, discordant mixture of sounds"], ["Candid", "Truthful and straightforward; frank"], ["Capricious", "Given to sudden and unaccountable changes of mood"], ["Cogent", "Clear, logical, and convincing"], ["Complacent", "Showing smug or uncritical satisfaction with oneself"], ["Concede", "To admit that something is true after first resisting"], ["Conundrum", "A confusing and difficult problem or question"], ["Corroborate", "To confirm or give support to a statement or theory"], ["Credulous", "Having or showing too great a readiness to believe things"], ["Debilitate", "To make someone weak and infirm"], ["Deference", "Humble submission and respect"], ["Deleterious", "Causing harm or damage"], ["Diligent", "Having or showing care in one's work or duties"], ["Discern", "To perceive or recognize something"], ["Eloquent", "Fluent or persuasive in speaking or writing"], ["Emulate", "To match or surpass by imitation"], ["Enigma", "A person or thing that is mysterious or puzzling"], ["Ephemeral", "Lasting for a very short time"], ["Equivocal", "Open to more than one interpretation; ambiguous"], ["Erratic", "Not even or regular in pattern; unpredictable"], ["Exacerbate", "To make a problem or situation worse"], ["Fastidious", "Very attentive to detail; meticulous"], ["Fervent", "Having or displaying passionate intensity"], ["Frivolous", "Not having any serious purpose or value"], ["Gregarious", "Fond of company; sociable"], ["Hackneyed", "Lacking significance through overuse; cliched"], ["Impervious", "Unable to be affected by; resistant to"], ["Incessant", "Continuing without pause or interruption"], ["Innocuous", "Not harmful or offensive"], ["Lethargic", "Affected by lethargy; sluggish and apathetic"], ["Meticulous", "Showing great attention to detail; very careful"], ["Pragmatic", "Dealing with things sensibly and realistically"], ["Unprecedented", "Never done or known before"]], "color": {"red": 0.0, "green": 0.478, "blue": 1.0}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "sat-vocabulary";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

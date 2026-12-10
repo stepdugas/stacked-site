@@ -1,3 +1,9 @@
+# Basic security headers for every page and file.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
 # Apple only accepts the app-link file when it is served as JSON;
 # without this Netlify serves it as plain text (the file has no extension).
 /.well-known/apple-app-site-association

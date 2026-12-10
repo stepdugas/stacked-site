@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Mandarin Chinese — Basic Phrases Flashcards | Stacked</title>
   <meta name="description" content="Free Mandarin Chinese flashcards. Essential phrases with pinyin for beginners. Study online or import into Stacked." />
   <meta name="keywords" content="Mandarin flashcards, learn Chinese, Chinese vocabulary, Mandarin basics, Chinese phrases" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,60 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "Mandarin Chinese \u2014 Basic Phrases", "cards": [["Hello", "\u4f60\u597d (n\u01d0 h\u01ceo)"], ["Goodbye", "\u518d\u89c1 (z\u00e0i ji\u00e0n)"], ["Thank you", "\u8c22\u8c22 (xi\u00e8 xie)"], ["You're welcome", "\u4e0d\u5ba2\u6c14 (b\u00fa k\u00e8 qi)"], ["I'm sorry", "\u5bf9\u4e0d\u8d77 (du\u00ec bu q\u01d0)"], ["Yes / Correct", "\u662f / \u5bf9 (sh\u00ec / du\u00ec)"], ["No / Incorrect", "\u4e0d\u662f / \u4e0d\u5bf9 (b\u00fa sh\u00ec / b\u00fa du\u00ec)"], ["How are you?", "\u4f60\u597d\u5417\uff1f(n\u01d0 h\u01ceo ma?)"], ["I'm fine", "\u6211\u5f88\u597d (w\u01d2 h\u011bn h\u01ceo)"], ["What is your name?", "\u4f60\u53eb\u4ec0\u4e48\u540d\u5b57\uff1f(n\u01d0 ji\u00e0o sh\u00e9n me m\u00edng zi?)"], ["My name is...", "\u6211\u53eb... (w\u01d2 ji\u00e0o...)"], ["I don't understand", "\u6211\u4e0d\u61c2 (w\u01d2 b\u00f9 d\u01d2ng)"], ["How much?", "\u591a\u5c11\u94b1\uff1f(du\u014d sh\u01ceo qi\u00e1n?)"], ["Water", "\u6c34 (shu\u01d0)"], ["Food", "\u98df\u7269 (sh\u00ed w\u00f9)"], ["One", "\u4e00 (y\u012b)"], ["Two", "\u4e8c (\u00e8r)"], ["Three", "\u4e09 (s\u0101n)"], ["Four", "\u56db (s\u00ec)"], ["Five", "\u4e94 (w\u01d4)"], ["Six", "\u516d (li\u00f9)"], ["Seven", "\u4e03 (q\u012b)"], ["Eight", "\u516b (b\u0101)"], ["Nine", "\u4e5d (ji\u01d4)"], ["Ten", "\u5341 (sh\u00ed)"], ["I want", "\u6211\u8981 (w\u01d2 y\u00e0o)"], ["Good / Great", "\u597d (h\u01ceo)"], ["Friend", "\u670b\u53cb (p\u00e9ng y\u01d2u)"], ["Love", "\u7231 (\u00e0i)"], ["China", "\u4e2d\u56fd (zh\u014dng gu\u00f3)"]], "color": {"red": 1.0, "green": 0.216, "blue": 0.373}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "mandarin-basics";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

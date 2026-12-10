@@ -134,3 +134,6 @@ catalog.append({
 with open(os.path.join(SITE, "decks", "catalog.json"), "w") as f:
     json.dump(catalog, f, indent=2)
 print("✅ catalog.json updated")
+
+# Deck pages link to /decks/data/<slug>.json, which this script does not write.
+print("➡️  Now run: python3 build-deck-data.py (writes decks/data/*.json and syncs card counts)")

@@ -137,6 +137,8 @@ STANDARD_FOOTER_LINKS = """      <div class="footer-links">
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>"""
 
 count = 0

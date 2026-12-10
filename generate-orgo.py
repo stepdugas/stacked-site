@@ -572,3 +572,6 @@ with open(catalog_path, "w") as f:
 print(f"\nUpdated catalog.json with {len(DECKS)} new orgo decks")
 
 print(f"\nDone! Generated {len(DECKS)} organic chemistry deck pages.")
+
+# Deck pages link to /decks/data/<slug>.json, which this script does not write.
+print("➡️  Now run: python3 build-deck-data.py (writes decks/data/*.json and syncs card counts)")

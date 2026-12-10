@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Flashcard Maker — Create & Import Study Cards | Stacked</title>
   <meta name="description" content="Free online flashcard maker. Create flashcards, pick colors, and import them directly into the Stacked app with a link or QR code. No sign-up required." />
   <meta name="keywords" content="flashcard maker, free flashcard maker, create flashcards online, study cards, flashcard generator, make flashcards" />
@@ -50,7 +51,18 @@
   }
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script>
+    // /import?stack=… and /import?deck=… are shared-deck links. People who land
+    // here in a browser don't have the app yet, so show them how to get it
+    // instead of an empty Flashcard Maker.
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.has('stack') || params.has('deck')) {
+        document.documentElement.classList.add('shared-link');
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
 
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -390,6 +402,81 @@
       border-radius: var(--radius-sm);
     }
 
+    /* ── Shared-deck landing (shown instead of the maker for ?stack= / ?deck= links) ── */
+    #sharedView { display: none; text-align: center; }
+    .shared-link #sharedView { display: block; }
+    .shared-link #makerView { display: none; }
+
+    .shared-deck {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 0 auto 28px;
+      max-width: 440px;
+    }
+    .shared-deck-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .shared-deck-count {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .btn-appstore {
+      display: inline-block;
+      background: var(--gradient);
+      color: white;
+      padding: 16px 34px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 4px 24px rgba(168, 85, 247, 0.25);
+    }
+    .btn-appstore:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    .shared-note {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 18px 0 14px;
+    }
+    .shared-note a { color: var(--blue); text-decoration: none; }
+    .shared-note a:hover { text-decoration: underline; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 44px 0 8px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+    }
+    .step-number {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gradient);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .step-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+    .step-card p { color: var(--text-muted); font-size: 0.84rem; line-height: 1.55; }
+
     /* ── Footer ── */
     footer {
       padding: 40px 24px;
@@ -443,6 +530,7 @@
       .nav-links a:not(.nav-cta) { display: none; }
       .nav-hamburger { display: flex; }
       .page-content { padding: 32px 16px 60px; }
+      .steps-grid { grid-template-columns: 1fr; }
       .footer-inner { justify-content: center; text-align: center; }
       .footer-links { justify-content: center; }
     }
@@ -532,6 +620,46 @@
 
   <main class="page-content">
 
+    <!-- Shared-deck landing: only visible when the URL has ?stack= or ?deck= -->
+    <section id="sharedView">
+      <div class="page-header">
+        <div class="page-badge">Shared Deck</div>
+        <h1>Someone shared a flashcard deck with you</h1>
+        <p class="page-subtitle">Get the Stacked app to add it to your library and start studying.</p>
+      </div>
+
+      <div class="shared-deck" id="sharedDeck" hidden>
+        <div class="shared-deck-title" id="sharedDeckTitle"></div>
+        <div class="shared-deck-count" id="sharedDeckCount"></div>
+      </div>
+
+      <a class="btn-appstore" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">Get Stacked on the App Store</a>
+      <p class="shared-note">Already have Stacked? Open this link on your iPhone.</p>
+      <button class="copy-btn" id="sharedCopyBtn" type="button" onclick="copySharedLink()">Copy Link</button>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h3>Download Stacked free</h3>
+          <p>Grab the app from the App Store — it only takes a moment.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h3>Open the link again</h3>
+          <p>Go back and tap the same link that brought you here.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h3>Your deck appears in the app</h3>
+          <p>The flashcard deck is added to your library, ready to study.</p>
+        </div>
+      </div>
+
+      <p class="shared-note"><a href="/import.html">Or make your own deck with the free Flashcard Maker →</a></p>
+    </section>
+
+    <div id="makerView">
+
     <div class="page-header">
       <div class="page-badge">Free — No Sign Up Required</div>
       <h1>Flashcard Maker</h1>
@@ -573,6 +701,8 @@
       </div>
     </div>
 
+    </div><!-- /makerView -->
+
   </main>
 
   <!-- Footer -->
@@ -585,6 +715,8 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
@@ -672,10 +804,20 @@
       document.getElementById('output').style.display = 'block';
 
       const qrcodeEl = document.getElementById('qrcode');
-      qrcodeEl.innerHTML = '';
-      QRCode.toCanvas(generatedLink, { width: 220, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qrcodeEl.appendChild(canvas);
-      });
+      qrcodeEl.textContent = '';
+      const qrFailed = () => {
+        const note = document.createElement('p');
+        note.className = 'result-note';
+        note.textContent = 'This deck is too large for a QR code. Share the link above instead.';
+        qrcodeEl.appendChild(note);
+      };
+      if (typeof QRCode === 'undefined') {
+        qrFailed();
+      } else {
+        QRCode.toCanvas(generatedLink, { width: 220, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) qrFailed(); else qrcodeEl.appendChild(canvas);
+        });
+      }
 
       document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -703,6 +845,78 @@
         setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000);
       });
     }
+
+    // ── Shared-deck landing ──
+    // Everything read from the link is untrusted: it is only ever written with
+    // textContent, never as HTML.
+    function showSharedDeck(title, cardCount) {
+      const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 120) : '';
+      const count = Number.isInteger(cardCount) && cardCount > 0 ? cardCount : 0;
+      if (!cleanTitle && !count) return;
+      document.getElementById('sharedDeckTitle').textContent = cleanTitle || 'Flashcard deck';
+      document.getElementById('sharedDeckCount').textContent = count ? count + (count === 1 ? ' card' : ' cards') : '';
+      document.getElementById('sharedDeck').hidden = false;
+    }
+
+    function decodeSharedStack(param) {
+      // A "+" that was not percent-encoded arrives as a space; also accept URL-safe base64.
+      const b64 = param.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    }
+
+    function copySharedLink() {
+      const btn = document.getElementById('sharedCopyBtn');
+      const done = () => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(done).catch(() => {});
+      }
+    }
+
+    (function initSharedView() {
+      const params = new URLSearchParams(window.location.search);
+      const stackParam = params.get('stack');
+      const deckParam = params.get('deck');
+      if (stackParam === null && deckParam === null) return;
+
+      document.title = 'Someone shared a flashcard deck with you | Stacked';
+      // Personal share links should not end up in search results.
+      const robots = document.createElement('meta');
+      robots.name = 'robots';
+      robots.content = 'noindex';
+      document.head.appendChild(robots);
+
+      // Links from current app versions carry the whole deck in ?stack=.
+      if (stackParam && stackParam.length < 200000) {
+        try {
+          const deck = decodeSharedStack(stackParam);
+          if (deck && typeof deck === 'object') {
+            showSharedDeck(deck.title, Array.isArray(deck.cards) ? deck.cards.length : 0);
+            return;
+          }
+        } catch (e) {
+          // Not a readable deck — the generic panel is still correct.
+        }
+      }
+
+      // Short links to pre-made decks only carry a name; the deck is a static file.
+      if (deckParam && /^[a-z0-9-]{1,80}$/.test(deckParam)) {
+        fetch('/decks/data/' + deckParam + '.json')
+          .then(res => (res.ok ? res.json() : null))
+          .then(deck => {
+            if (deck && typeof deck === 'object') {
+              showSharedDeck(deck.title, Array.isArray(deck.cards) ? deck.cards.length : 0);
+            }
+          })
+          .catch(() => {});
+      }
+    })();
   </script>
 
 </body>

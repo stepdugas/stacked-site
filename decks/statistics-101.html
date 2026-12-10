@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Statistics 101 Flashcards | Stacked</title>
   <meta name="description" content="Free Statistics 101 flashcards. Descriptive stats, probability, distributions, and hypothesis testing. Study online or import into Stacked." />
   <meta name="keywords" content="statistics flashcards, stats 101, statistics study cards, probability flashcards, hypothesis testing" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,59 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "Statistics 101", "cards": [["Mean", "Average; sum of all values divided by the number of values; sensitive to outliers"], ["Median", "Middle value when data is ordered; not affected by outliers; better measure for skewed data"], ["Mode", "Most frequently occurring value; can have multiple modes or no mode; only measure for categorical data"], ["Standard Deviation", "Measure of spread around the mean; square root of variance; low SD = data clustered near mean"], ["Variance", "Average of squared deviations from the mean; SD\u00b2; measures data spread"], ["Range", "Maximum value minus minimum value; simplest measure of spread; sensitive to outliers"], ["Normal Distribution", "Bell-shaped, symmetric curve; mean = median = mode; 68-95-99.7 rule; many natural phenomena follow this"], ["68-95-99.7 Rule", "In a normal distribution: 68% within 1 SD, 95% within 2 SD, 99.7% within 3 SD of the mean"], ["Z-Score", "Number of standard deviations a value is from the mean; Z = (X - \u03bc) / \u03c3; positive = above mean, negative = below"], ["Probability", "Likelihood of an event; ranges from 0 (impossible) to 1 (certain); P(A) = favorable outcomes / total outcomes"], ["Independent Events", "Occurrence of one does not affect the other; P(A and B) = P(A) \u00d7 P(B); example: coin flips"], ["Mutually Exclusive Events", "Cannot occur simultaneously; P(A or B) = P(A) + P(B); example: rolling a 1 or a 6 on one die"], ["Conditional Probability", "P(A|B) = probability of A given B occurred; P(A|B) = P(A and B) / P(B); Bayes' theorem"], ["Population vs Sample", "Population: entire group of interest. Sample: subset of population. Statistics estimate parameters"], ["Parameter vs Statistic", "Parameter: describes population (\u03bc, \u03c3). Statistic: describes sample (x\u0304, s). We use statistics to estimate parameters"], ["Sampling Bias", "When sample does not represent the population; types: selection bias, response bias, voluntary response bias"], ["Central Limit Theorem", "As sample size increases, sampling distribution of the mean approaches normal regardless of population shape; n \u2265 30"], ["Confidence Interval", "Range of values likely to contain the population parameter; 95% CI means 95% of intervals would capture the true value"], ["Margin of Error", "Half-width of confidence interval; decreases with larger sample size; affected by confidence level and variability"], ["Hypothesis Testing", "Null hypothesis (H\u2080): no effect/difference. Alternative (H\u2090): there is an effect. Collect data, calculate p-value, decide"], ["P-Value", "Probability of observing data as extreme as the sample, assuming H\u2080 is true; small p-value (< \u03b1) = reject H\u2080"], ["Significance Level (\u03b1)", "Threshold for rejecting H\u2080; typically 0.05 (5%); if p-value < \u03b1, result is 'statistically significant'"], ["Type I Error", "Rejecting H\u2080 when it is actually true (false positive); probability = \u03b1; 'seeing an effect that isn't there'"], ["Type II Error", "Failing to reject H\u2080 when it is actually false (false negative); probability = \u03b2; 'missing a real effect'"], ["Correlation Coefficient (r)", "Measures linear relationship strength; -1 to +1; |r| > 0.7 strong, 0.3-0.7 moderate, < 0.3 weak"], ["Correlation vs Causation", "Correlation does NOT imply causation; confounding variables may explain the relationship; need controlled experiments"], ["Linear Regression", "\u0177 = a + bx; predicts dependent variable from independent; b = slope (change in y per unit x); a = y-intercept"], ["R-Squared (R\u00b2)", "Proportion of variance in y explained by x; ranges 0-1; R\u00b2 = 0.85 means 85% of variation explained by the model"], ["Chi-Square Test", "Tests association between categorical variables; compares observed vs expected frequencies; larger \u03c7\u00b2 = more evidence of association"], ["T-Test", "Compares means; one-sample (vs known value), two-sample (two groups), paired (before/after); uses t-distribution for small samples"]], "color": {"red": 1.0, "green": 0.624, "blue": 0.039}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "statistics-101";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

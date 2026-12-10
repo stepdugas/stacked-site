@@ -10,7 +10,7 @@ DECKS = [
     "title": "Nursing Pharmacology",
     "category": "Professional",
     "description": "Essential pharmacology flashcards for nursing students covering major drug classes, mechanisms, side effects, nursing considerations, and antidotes.",
-    "meta_desc": "Free nursing pharmacology flashcards. 60 cards covering cardiac drugs, anticoagulants, antibiotics, pain management, psych meds, insulin, and high-alert medications.",
+    "meta_desc": "Free nursing pharmacology flashcards. 58 cards covering cardiac drugs, anticoagulants, antibiotics, pain management, psych meds, insulin, and high-alert medications.",
     "keywords": "nursing pharmacology flashcards, NCLEX pharmacology, nursing drug cards, medication flashcards, nursing student study cards",
     "color": {"hex": "#30D158", "r": 0.188, "g": 0.820, "b": 0.345},
     "cards": [
@@ -235,7 +235,7 @@ DECKS = [
     "title": "Cardiac & Respiratory Nursing",
     "category": "Professional",
     "description": "Comprehensive cardiac and respiratory nursing flashcards covering heart failure, MI, EKG, chest tubes, ABGs, oxygen therapy, and mechanical ventilation.",
-    "meta_desc": "Free cardiac and respiratory nursing flashcards. 50 cards covering heart failure, MI, EKG, ABGs, chest tubes, oxygen delivery, COPD, asthma, and ventilator care.",
+    "meta_desc": "Free cardiac and respiratory nursing flashcards. 43 cards covering heart failure, MI, EKG, ABGs, chest tubes, oxygen delivery, COPD, asthma, and ventilator care.",
     "keywords": "cardiac nursing flashcards, respiratory nursing flashcards, NCLEX cardiac, nursing EKG cards, ABG interpretation flashcards",
     "color": {"hex": "#FF375F", "r": 1.0, "g": 0.216, "b": 0.373},
     "cards": [
@@ -395,6 +395,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>{page_title} | Stacked</title>
   <meta name="description" content="{meta_desc}" />
   <meta name="keywords" content="{keywords}" />
@@ -433,7 +434,7 @@ TEMPLATE = """<!DOCTYPE html>
     ]
   }}
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -518,7 +519,7 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="import-bar">
       <p>Import this deck directly into the Stacked app</p>
       <button class="btn-import" onclick="importDeck()">Import to Stacked</button>
-      <button class="btn-secondary" onclick="toggleQR()">Show QR Code</button>
+      <button class="btn-secondary" onclick="toggleQR(event)">Show QR Code</button>
       <div id="qrcode"></div>
     </div>
 
@@ -543,48 +544,64 @@ TEMPLATE = """<!DOCTYPE html>
         <a href="/decks.html">Browse Decks</a>
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2025 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {deck_json};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "{slug}";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {{
-      const stack = {{
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({{ id: crypto.randomUUID(), front: c[0], back: c[1] }})),
-        color: deckData.color
-      }};
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      window.location.href = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
+    async function importDeck() {{
+      let query = '?deck=' + DECK_SLUG;
+      try {{
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {{
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }}
+      }} catch (e) {{
+        // The short link still works on its own.
+      }}
+      window.location.href = IMPORT_PATH + query;
     }}
 
-    function toggleQR() {{
+    function toggleQR(event) {{
       const qr = document.getElementById('qrcode');
-      if (qr.style.display === 'flex') {{ qr.style.display = 'none'; return; }}
-      const stack = {{
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({{ id: crypto.randomUUID(), front: c[0], back: c[1] }})),
-        color: deckData.color
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {{
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
+        return;
+      }}
+      qr.textContent = '';
+      const fail = () => {{
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
       }};
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      QRCode.toCanvas(link, {{ width: 200, margin: 2, color: {{ dark: '#000', light: '#fff' }} }}, (err, canvas) => {{
-        if (!err) qr.appendChild(canvas);
-      }});
+      if (typeof QRCode === 'undefined') {{
+        fail();
+      }} else {{
+        QRCode.toCanvas(SHORT_LINK, {{ width: 200, margin: 2, color: {{ dark: '#000', light: '#fff' }} }}, (err, canvas) => {{
+          if (err) fail(); else qr.appendChild(canvas);
+        }});
+      }}
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }}
   </script>

@@ -560,3 +560,6 @@ with open(os.path.join(SITE, "decks", "catalog.json"), "w") as f:
 
 print(f"\n🎉 Generated {len(DECKS)} new deck pages")
 print(f"📊 Total cards: {sum(len(d['cards']) for d in DECKS)}")
+
+# Deck pages link to /decks/data/<slug>.json, which this script does not write.
+print("➡️  Now run: python3 build-deck-data.py (writes decks/data/*.json and syncs card counts)")

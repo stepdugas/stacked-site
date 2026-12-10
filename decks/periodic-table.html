@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Periodic Table — First 30 Elements Flashcards | Stacked</title>
   <meta name="description" content="Free Periodic Table flashcards. First 30 elements with symbols and atomic numbers. Study chemistry online or import into Stacked." />
   <meta name="keywords" content="periodic table flashcards, elements flashcards, chemistry flashcards, periodic table study" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,60 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "Periodic Table \u2014 First 30 Elements", "cards": [["1 - Hydrogen", "H \u2014 Lightest element; most abundant in universe; gas"], ["2 - Helium", "He \u2014 Noble gas; second lightest; used in balloons"], ["3 - Lithium", "Li \u2014 Alkali metal; lightest metal; used in batteries"], ["4 - Beryllium", "Be \u2014 Alkaline earth metal; lightweight; toxic"], ["5 - Boron", "B \u2014 Metalloid; used in glass and detergents"], ["6 - Carbon", "C \u2014 Basis of organic chemistry; found in all living things"], ["7 - Nitrogen", "N \u2014 Makes up 78% of atmosphere; essential for life"], ["8 - Oxygen", "O \u2014 Makes up 21% of atmosphere; essential for respiration"], ["9 - Fluorine", "F \u2014 Most reactive element; halogen; used in toothpaste"], ["10 - Neon", "Ne \u2014 Noble gas; used in neon signs; orange-red glow"], ["11 - Sodium", "Na \u2014 Alkali metal; highly reactive; component of table salt (NaCl)"], ["12 - Magnesium", "Mg \u2014 Alkaline earth metal; lightweight; essential mineral for humans"], ["13 - Aluminum", "Al \u2014 Most abundant metal in Earth's crust; lightweight"], ["14 - Silicon", "Si \u2014 Metalloid; used in computer chips and glass"], ["15 - Phosphorus", "P \u2014 Essential for DNA and ATP; found in bones and teeth"], ["16 - Sulfur", "S \u2014 Yellow solid; 'rotten egg' smell; used in fertilizers"], ["17 - Chlorine", "Cl \u2014 Halogen; used in water purification; part of table salt"], ["18 - Argon", "Ar \u2014 Noble gas; third most abundant gas in atmosphere"], ["19 - Potassium", "K \u2014 Alkali metal; essential nutrient; found in bananas"], ["20 - Calcium", "Ca \u2014 Alkaline earth metal; essential for bones and teeth"], ["21 - Scandium", "Sc \u2014 Transition metal; lightweight; used in aerospace alloys"], ["22 - Titanium", "Ti \u2014 Transition metal; strong, lightweight, corrosion-resistant"], ["23 - Vanadium", "V \u2014 Transition metal; used in steel alloys"], ["24 - Chromium", "Cr \u2014 Transition metal; used in stainless steel; chrome plating"], ["25 - Manganese", "Mn \u2014 Transition metal; essential trace element; used in steel"], ["26 - Iron", "Fe \u2014 Most used metal; essential for hemoglobin; magnetic"], ["27 - Cobalt", "Co \u2014 Transition metal; used in magnets and batteries; blue pigment"], ["28 - Nickel", "Ni \u2014 Transition metal; corrosion-resistant; used in coins and alloys"], ["29 - Copper", "Cu \u2014 Excellent conductor; used in wiring and plumbing; reddish color"], ["30 - Zinc", "Zn \u2014 Transition metal; used in galvanizing steel; essential mineral"]], "color": {"red": 0.353, "green": 0.784, "blue": 0.98}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "periodic-table";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

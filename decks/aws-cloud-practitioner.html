@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free AWS Cloud Practitioner (CLF-C02) Flashcards | Stacked</title>
   <meta name="description" content="Free AWS Cloud Practitioner flashcards. 60 essential terms for the CLF-C02 exam. Cloud concepts, security, services, and billing." />
   <meta name="keywords" content="AWS Cloud Practitioner flashcards, CLF-C02 study cards, AWS certification, cloud computing flashcards, AWS exam prep" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -281,60 +282,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "AWS Cloud Practitioner (CLF-C02)", "cards": [["Cloud Computing", "On-demand delivery of IT resources over the internet with pay-as-you-go pricing; no upfront capital expense"], ["AWS Regions", "Geographic areas with multiple Availability Zones; choose based on compliance, latency, service availability, and cost"], ["Availability Zones (AZs)", "One or more discrete data centers with redundant power, networking; isolated from failures in other AZs"], ["Edge Locations", "Sites that cache content closer to users for low latency; used by CloudFront (CDN) and Route 53"], ["Shared Responsibility Model", "AWS manages security OF the cloud (hardware, infrastructure); customer manages security IN the cloud (data, access, apps)"], ["IaaS (Infrastructure as a Service)", "Provides virtualized computing resources; most control; example: EC2, where you manage OS and up"], ["PaaS (Platform as a Service)", "Provides platform to build apps without managing infrastructure; example: Elastic Beanstalk"], ["SaaS (Software as a Service)", "Complete application managed by provider; example: Gmail, Salesforce, Amazon WorkSpaces"], ["Amazon EC2", "Elastic Compute Cloud; virtual servers in the cloud; choose instance type, OS, storage; scalable"], ["EC2 Instance Types", "General Purpose (balanced), Compute Optimized (CPU), Memory Optimized (RAM), Storage Optimized, Accelerated (GPU)"], ["EC2 Pricing Models", "On-Demand (pay per hour), Reserved (1-3yr commitment, up to 72% off), Spot (up to 90% off, can be interrupted), Savings Plans"], ["Amazon S3", "Simple Storage Service; object storage; unlimited storage; 99.999999999% (11 9s) durability; buckets and objects"], ["S3 Storage Classes", "Standard, Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant/Flexible/Deep Archive; cost vs access tradeoff"], ["Amazon RDS", "Relational Database Service; managed databases; supports MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Aurora"], ["Amazon Aurora", "AWS-built relational database; MySQL/PostgreSQL compatible; 5x faster than MySQL; auto-scales; highly available"], ["Amazon DynamoDB", "Fully managed NoSQL database; key-value and document; single-digit millisecond latency; serverless; auto-scales"], ["AWS Lambda", "Serverless compute; run code without provisioning servers; pay only for compute time used; event-driven; up to 15 min"], ["Amazon VPC", "Virtual Private Cloud; isolated network in AWS; you control IP ranges, subnets, route tables, gateways"], ["Security Groups", "Virtual firewalls for EC2 instances; control inbound/outbound traffic; stateful; allow rules only (no deny)"], ["NACLs (Network ACLs)", "Firewall at subnet level; stateless; supports allow AND deny rules; evaluated in order by rule number"], ["AWS IAM", "Identity and Access Management; manage users, groups, roles, and policies; controls who can access what; free service"], ["IAM Policies", "JSON documents defining permissions; Effect (Allow/Deny), Action, Resource; follow least privilege principle"], ["IAM Roles", "Temporary credentials for AWS services or cross-account access; no permanent passwords; assumed by services like EC2"], ["MFA (Multi-Factor Authentication)", "Extra layer of security; something you know (password) + something you have (device/token); always enable on root"], ["Root User", "Account owner with unrestricted access; use only for initial setup and billing; lock away credentials; enable MFA"], ["AWS Organizations", "Manage multiple AWS accounts centrally; consolidated billing; Service Control Policies (SCPs) for governance"], ["Amazon CloudFront", "Content Delivery Network (CDN); caches content at edge locations globally; reduces latency; works with S3, EC2, etc."], ["Amazon Route 53", "DNS web service; domain registration; health checks; routing policies: simple, weighted, latency, failover, geolocation"], ["Elastic Load Balancing (ELB)", "Distributes incoming traffic across multiple targets (EC2, containers); types: ALB (HTTP), NLB (TCP), GLB (3rd party)"], ["Auto Scaling", "Automatically adds/removes EC2 instances based on demand; maintains performance; reduces costs; set min/max/desired"], ["Amazon SQS", "Simple Queue Service; fully managed message queuing; decouples applications; standard and FIFO queues"], ["Amazon SNS", "Simple Notification Service; pub/sub messaging; sends notifications via email, SMS, HTTP, Lambda; fan-out pattern"], ["AWS CloudFormation", "Infrastructure as Code (IaC); define resources in JSON/YAML templates; automates provisioning; repeatable deployments"], ["AWS CloudTrail", "Logs all API calls in your AWS account; who did what, when, from where; governance, compliance, auditing"], ["Amazon CloudWatch", "Monitoring service; collects metrics, logs, alarms; monitors EC2, Lambda, RDS, etc.; set alerts and dashboards"], ["AWS Trusted Advisor", "Automated best practice checks; cost optimization, performance, security, fault tolerance, service limits"], ["AWS Config", "Tracks resource configurations over time; evaluates compliance against rules; shows configuration history"], ["Amazon GuardDuty", "Threat detection service; monitors for malicious activity using ML; analyzes CloudTrail, VPC Flow Logs, DNS logs"], ["AWS Shield", "DDoS protection; Standard (free, automatic); Advanced (paid, dedicated response team, cost protection)"], ["AWS WAF", "Web Application Firewall; protects against SQL injection, XSS; rules on CloudFront, ALB, API Gateway"], ["AWS KMS", "Key Management Service; create and manage encryption keys; integrates with most AWS services; automatic key rotation"], ["Well-Architected Framework", "6 pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability"], ["Elasticity", "Ability to automatically scale resources up/down based on demand; key cloud advantage; avoid over/under-provisioning"], ["High Availability", "System designed to operate continuously; achieved through multi-AZ deployments and redundancy"], ["Fault Tolerance", "System continues operating even if components fail; redundancy at every layer; example: multi-AZ RDS"], ["Disaster Recovery Strategies", "Backup & Restore (cheapest) \u2192 Pilot Light \u2192 Warm Standby \u2192 Multi-Site Active-Active (fastest recovery)"], ["AWS Free Tier", "Three types: Always Free (Lambda 1M requests/mo), 12 Months Free (EC2 t2.micro 750 hrs/mo), Trials"], ["AWS Pricing Calculator", "Estimate cost of AWS services before deploying; create estimates for your architecture"], ["AWS Budgets", "Set custom cost and usage budgets; get alerts when you exceed or forecast to exceed thresholds"], ["AWS Cost Explorer", "Visualize and analyze AWS spending over time; filter by service, region, tag; forecast future costs"], ["Consolidated Billing", "Single bill for all accounts in AWS Organizations; volume discounts across accounts"], ["AWS Support Plans", "Basic (free), Developer ($29/mo), Business ($100/mo, 24/7), Enterprise On-Ramp ($5,500/mo), Enterprise ($15K/mo, TAM)"], ["TAM (Technical Account Manager)", "Dedicated AWS expert; proactive guidance; only available with Enterprise support plan"], ["Amazon Elastic Beanstalk", "PaaS; deploy web apps without managing infrastructure; supports Java, .NET, Node.js, Python, Docker"], ["Amazon ECS / EKS", "Container services; ECS = AWS-managed containers; EKS = managed Kubernetes; run Docker containers at scale"], ["AWS Fargate", "Serverless containers; run containers without managing servers; works with ECS and EKS; pay for resources used"], ["Amazon Redshift", "Data warehouse service; petabyte-scale analytics; SQL queries; columnar storage; fast OLAP"], ["AWS Artifact", "On-demand access to AWS compliance reports and agreements; SOC reports, PCI, ISO certifications"], ["AWS Marketplace", "Digital catalog of third-party software; buy and deploy on AWS; AMIs, containers, SaaS"], ["Six Advantages of Cloud", "1) Trade capex for opex 2) Economies of scale 3) Stop guessing capacity 4) Increase speed/agility 5) Stop spending on data centers 6) Go global in minutes"]], "color": {"red": 1.0, "green": 0.624, "blue": 0.039}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "aws-cloud-practitioner";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

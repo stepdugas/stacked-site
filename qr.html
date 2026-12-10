@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Flashcard QR Code Generator — Share Study Decks | Stacked</title>
   <meta name="description" content="Generate a QR code for your Stacked flashcard deck. Scan with an iPhone camera to import study cards instantly. Free, no sign-up required." />
   <meta name="keywords" content="flashcard QR code, share flashcards, QR code generator, study deck sharing" />
@@ -34,7 +35,7 @@
   }
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
 
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -414,6 +415,8 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
@@ -428,14 +431,15 @@
       qrcodeEl.innerHTML = '';
       errorEl.style.display = 'none';
 
-      if (!link.startsWith('https://stackedflashcards.com/import?stack=')) {
+      if (!link.startsWith('https://stackedflashcards.com/import?stack=') &&
+          !link.startsWith('https://stackedflashcards.com/import?deck=')) {
         errorEl.style.display = 'block';
         return;
       }
 
       QRCode.toCanvas(link, { width: 220, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
         if (err) {
-          errorEl.textContent = 'Something went wrong generating the QR code.';
+          errorEl.textContent = 'This link is too long for a QR code. Share the link itself instead.';
           errorEl.style.display = 'block';
         } else {
           qrcodeEl.appendChild(canvas);

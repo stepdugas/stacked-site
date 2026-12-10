@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free AP World History Flashcards | Stacked</title>
   <meta name="description" content="Free AP World History flashcards. Key events and civilizations from ancient to modern. Study for the AP World exam online." />
   <meta name="keywords" content="AP World History flashcards, world history review, AP World study cards, history exam prep" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,60 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "AP World History", "cards": [["Mesopotamia", "Cradle of civilization; Tigris & Euphrates rivers; Sumerians, Babylonians, Assyrians; cuneiform writing"], ["Ancient Egypt", "Nile River civilization; pharaohs, pyramids, hieroglyphics; 3100-30 BCE; mummification"], ["Indus Valley Civilization", "Modern Pakistan/India; Harappa & Mohenjo-Daro; advanced urban planning; declined ~1900 BCE"], ["Ancient Greece", "Democracy, philosophy, art; Athens vs Sparta; Alexander the Great; Socrates, Plato, Aristotle"], ["Roman Empire", "Republic \u2192 Empire; law, engineering, roads; fell 476 CE (West); Christianity became state religion"], ["Silk Road", "Trade network connecting China to Mediterranean; spread goods, ideas, religion, and disease; ~130 BCE-1453 CE"], ["Islam's Golden Age", "8th-14th century; advances in math, science, medicine, philosophy; Baghdad, C\u00f3rdoba; preserved Greek texts"], ["Tang Dynasty (618-907)", "Chinese golden age; poetry, art, trade; expanded Silk Road; Buddhism spread; civil service exams"], ["Feudalism", "Medieval social system: king \u2192 lords \u2192 vassals \u2192 serfs; land for military service; Europe and Japan"], ["Black Death (1347-1351)", "Bubonic plague killed 30-60% of Europe; spread via fleas/rats; led to labor shortages and social change"], ["Renaissance (14th-17th c.)", "Cultural rebirth in Europe; humanism; art (da Vinci, Michelangelo); began in Italian city-states"], ["Protestant Reformation", "Martin Luther's 95 Theses (1517); challenged Catholic Church; led to Protestantism; religious wars"], ["Age of Exploration", "15th-17th century; Europeans explored Americas, Africa, Asia; Columbus 1492; colonialism; Columbian Exchange"], ["Columbian Exchange", "Transfer of plants, animals, diseases between Old and New World after 1492; potatoes, horses, smallpox"], ["Atlantic Slave Trade", "16th-19th century; ~12 million Africans enslaved; triangular trade; Middle Passage; abolished gradually"], ["Scientific Revolution", "16th-17th century; Copernicus, Galileo, Newton; empirical method; challenged religious authority"], ["Enlightenment", "18th century intellectual movement; reason, liberty, progress; Locke, Voltaire, Rousseau; influenced revolutions"], ["French Revolution (1789)", "Overthrew monarchy; Liberty, Equality, Fraternity; Reign of Terror; Napoleon rose to power"], ["Industrial Revolution", "Late 18th century; factory system; steam power; urbanization; began in Britain; transformed economy"], ["Imperialism", "European colonization of Africa and Asia in 19th century; driven by resources, markets, nationalism"], ["World War I (1914-1918)", "Alliance system, nationalism, imperialism; trench warfare; Treaty of Versailles; 17 million dead"], ["Russian Revolution (1917)", "Overthrew Tsar Nicholas II; Bolsheviks led by Lenin; established communist Soviet Union"], ["World War II (1939-1945)", "Axis vs Allies; Holocaust; atomic bombs; 70-85 million dead; UN created; Cold War followed"], ["Decolonization", "Post-WWII independence movements in Asia and Africa; India 1947, African nations 1960s; end of empires"], ["Cold War (1947-1991)", "US vs USSR; capitalism vs communism; nuclear arms race; proxy wars; Berlin Wall fell 1989"], ["Globalization", "Increasing interconnection of world economies, cultures, and populations; driven by trade, technology, migration"], ["Mongol Empire", "Largest contiguous land empire; Genghis Khan; 13th-14th century; connected East and West; Pax Mongolica"], ["Ottoman Empire", "1299-1922; controlled SE Europe, Middle East, N. Africa; Constantinople (Istanbul); declined after WWI"], ["Mughal Empire", "1526-1857; ruled Indian subcontinent; Akbar promoted tolerance; built Taj Mahal; declined under British rule"], ["Meiji Restoration (1868)", "Japan modernized rapidly; ended feudalism; industrialized; became imperial power; defeated Russia 1905"]], "color": {"red": 1.0, "green": 0.624, "blue": 0.039}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "ap-world-history";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

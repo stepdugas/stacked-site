@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free CompTIA Security+ Essentials Flashcards | Stacked</title>
   <meta name="description" content="Free CompTIA Security+ flashcards. Core cybersecurity concepts for the Security+ certification. Threats, cryptography, and network security." />
   <meta name="keywords" content="CompTIA Security+ flashcards, Security+ study cards, cybersecurity flashcards, Security+ exam prep, SY0-701" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,59 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "CompTIA Security+ Essentials", "cards": [["CIA Triad", "Confidentiality (only authorized access), Integrity (data is accurate/unmodified), Availability (systems are accessible when needed)"], ["Authentication Factors", "Something you know (password), Something you have (token/phone), Something you are (biometrics), Somewhere you are (location)"], ["MFA (Multi-Factor Authentication)", "Using two or more authentication factors; password + phone code; significantly reduces unauthorized access"], ["Phishing", "Social engineering via email; fake messages trick users into revealing credentials or clicking malicious links; most common attack vector"], ["Spear Phishing", "Targeted phishing aimed at a specific person or organization; uses personal details to appear legitimate"], ["Social Engineering", "Manipulating people into revealing information or performing actions; pretexting, baiting, tailgating, quid pro quo"], ["Malware", "Malicious software: viruses, worms, trojans, ransomware, spyware, rootkits, keyloggers, adware"], ["Ransomware", "Encrypts victim's files; demands payment for decryption key; prevent with backups, patching, and email filtering"], ["Zero-Day Vulnerability", "Unpatched security flaw unknown to the vendor; no fix available yet; highly valuable to attackers"], ["Firewall", "Controls incoming/outgoing network traffic based on rules; stateful (tracks connections) vs stateless; hardware or software"], ["IDS vs IPS", "IDS: Intrusion Detection System (monitors and alerts). IPS: Intrusion Prevention System (monitors AND blocks). Inline vs passive"], ["VPN", "Virtual Private Network; encrypts traffic between endpoints; creates secure tunnel over public internet; site-to-site or remote access"], ["Symmetric Encryption", "Same key encrypts and decrypts; fast; examples: AES (standard), DES (legacy), 3DES; key distribution is the challenge"], ["Asymmetric Encryption", "Public key encrypts, private key decrypts; slower; examples: RSA, ECC; used for key exchange, digital signatures"], ["Hashing", "One-way function producing fixed-length output; SHA-256, MD5 (insecure); used for password storage, file integrity"], ["Digital Certificate", "Binds a public key to an identity; issued by Certificate Authority (CA); enables HTTPS; contains subject, issuer, expiry, public key"], ["PKI (Public Key Infrastructure)", "Framework for managing digital certificates and encryption keys; includes CAs, registration authorities, certificate revocation"], ["Least Privilege", "Users should have only the minimum access needed for their job; reduces attack surface; review regularly"], ["Defense in Depth", "Multiple layers of security controls; if one layer fails, others protect; physical, technical, and administrative controls"], ["Risk Assessment", "Identifying threats, vulnerabilities, and their potential impact; Risk = Threat \u00d7 Vulnerability \u00d7 Impact; prioritize mitigation"], ["Vulnerability Scanning", "Automated tool that identifies known vulnerabilities in systems; Nessus, Qualys; run regularly; different from penetration testing"], ["Penetration Testing", "Authorized simulated attack to find exploitable vulnerabilities; black box (no info), white box (full info), gray box (partial)"], ["SIEM", "Security Information and Event Management; collects and analyzes logs from across the network; real-time alerting; Splunk, QRadar"], ["Incident Response Steps", "1) Preparation 2) Identification 3) Containment 4) Eradication 5) Recovery 6) Lessons Learned"], ["DDoS Attack", "Distributed Denial of Service; overwhelms target with traffic from many sources (botnet); disrupts availability"], ["SQL Injection", "Inserting malicious SQL into input fields to manipulate databases; prevented with parameterized queries and input validation"], ["XSS (Cross-Site Scripting)", "Injecting malicious scripts into web pages viewed by others; stored, reflected, or DOM-based; sanitize user input"], ["Access Control Models", "DAC (owner decides), MAC (labels/clearances), RBAC (role-based), ABAC (attribute-based)"], ["Business Continuity Plan", "Strategy to maintain operations during and after a disaster; includes BIA, recovery procedures, communication plan"], ["Backup Strategy: 3-2-1", "3 copies of data, on 2 different media types, with 1 offsite/cloud copy; protects against any single point of failure"]], "color": {"red": 1.0, "green": 0.216, "blue": 0.373}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "comptia-security-plus";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

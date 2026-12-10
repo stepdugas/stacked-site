@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Computer Science Basics Flashcards | Stacked</title>
   <meta name="description" content="Free Computer Science flashcards. Key concepts in data structures, algorithms, and programming. Study online or import into Stacked." />
   <meta name="keywords" content="computer science flashcards, CS 101, programming flashcards, data structures, algorithms" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,60 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "Computer Science Basics", "cards": [["Algorithm", "A step-by-step procedure for solving a problem or accomplishing a task"], ["Variable", "A named storage location in memory that holds a value; can change during program execution"], ["Array", "An ordered collection of elements stored in contiguous memory; accessed by index; fixed size"], ["Loop", "Code that repeats execution; types: for loop (known iterations), while loop (condition-based)"], ["Function", "A reusable block of code that performs a specific task; takes inputs (parameters), returns output"], ["Conditional Statement", "Code that executes based on a condition; if/else/else if; controls program flow"], ["Boolean", "A data type with only two values: true or false; used in conditions and logic"], ["String", "A sequence of characters (text); immutable in many languages; enclosed in quotes"], ["Integer", "A whole number data type; no decimal point; positive, negative, or zero"], ["Binary", "Base-2 number system using 0s and 1s; how computers store all data"], ["Big O Notation", "Describes algorithm efficiency; O(1) constant, O(n) linear, O(n\u00b2) quadratic, O(log n) logarithmic"], ["Stack", "LIFO data structure (Last In, First Out); push adds, pop removes; like a stack of plates"], ["Queue", "FIFO data structure (First In, First Out); enqueue adds, dequeue removes; like a line of people"], ["Linked List", "Data structure where each element points to the next; dynamic size; no contiguous memory required"], ["Hash Table", "Key-value data structure; O(1) average lookup; handles collisions; used in dictionaries/maps"], ["Binary Tree", "Tree where each node has at most 2 children; binary search tree: left < parent < right"], ["Recursion", "A function that calls itself; needs a base case to stop; used for trees, fractals, divide-and-conquer"], ["Sorting Algorithms", "Bubble sort O(n\u00b2), merge sort O(n log n), quick sort O(n log n) avg; organize data in order"], ["Binary Search", "Efficient search on sorted data; divides in half each step; O(log n) time complexity"], ["Object-Oriented Programming", "Programming paradigm using objects with properties and methods; classes, inheritance, encapsulation, polymorphism"], ["Class", "A blueprint for creating objects; defines properties (attributes) and methods (behaviors)"], ["Inheritance", "A class can inherit properties and methods from a parent class; promotes code reuse"], ["API", "Application Programming Interface; defines how software components interact; request/response pattern"], ["HTTP Methods", "GET (retrieve), POST (create), PUT (update), DELETE (remove); used in web APIs"], ["Database", "Organized collection of data; SQL (relational tables) vs NoSQL (documents, key-value, graph)"], ["Git", "Version control system; tracks code changes; commands: commit, push, pull, branch, merge"], ["Compiler vs Interpreter", "Compiler: translates entire program before running; Interpreter: translates line by line during execution"], ["Bug", "An error in code; syntax error (won't compile), logic error (wrong result), runtime error (crashes)"], ["Testing", "Verifying code works correctly; unit tests (individual functions), integration tests (components together)"], ["Time Complexity", "How running time grows with input size; constant O(1) < logarithmic O(log n) < linear O(n) < quadratic O(n\u00b2)"]], "color": {"red": 0.353, "green": 0.784, "blue": 0.98}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "computer-science-basics";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

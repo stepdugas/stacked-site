@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free CompTIA A+ Core Concepts Flashcards | Stacked</title>
   <meta name="description" content="Free CompTIA A+ flashcards. Hardware, networking, OS, and troubleshooting concepts for the A+ certification exam." />
   <meta name="keywords" content="CompTIA A+ flashcards, A+ certification, A+ exam prep, CompTIA study cards, IT certification flashcards" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,59 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "CompTIA A+ Core Concepts", "cards": [["RAM (Random Access Memory)", "Volatile memory; stores data temporarily while computer is on; DDR4/DDR5; measured in GB; more RAM = better multitasking"], ["ROM (Read-Only Memory)", "Non-volatile memory; stores firmware/BIOS; cannot be easily modified; retains data without power"], ["SSD vs HDD", "SSD: no moving parts, faster, more expensive, uses NAND flash. HDD: spinning platters, cheaper per GB, slower, mechanical failure risk"], ["BIOS vs UEFI", "BIOS: legacy firmware, MBR boot, 2TB limit. UEFI: modern replacement, GPT boot, secure boot, faster, supports larger drives"], ["CPU Components", "ALU (math/logic), Control Unit (directs operations), Cache (L1/L2/L3 fast memory), Registers (tiny fast storage)"], ["Motherboard Form Factors", "ATX (standard, most common), Micro-ATX (smaller), Mini-ITX (smallest); determines case compatibility and expansion slots"], ["PCIe (PCI Express)", "High-speed expansion bus; x1, x4, x8, x16 lanes; used for GPUs, SSDs, NICs; each gen doubles bandwidth"], ["RAID Levels", "RAID 0: striping (fast, no redundancy). RAID 1: mirroring (redundancy). RAID 5: striping + parity (min 3 drives). RAID 10: mirror + stripe"], ["TCP vs UDP", "TCP: connection-oriented, reliable, ordered, slower (HTTP, FTP, email). UDP: connectionless, faster, no guarantee (DNS, streaming, gaming)"], ["OSI Model", "7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application. 'Please Do Not Throw Sausage Pizza Away'"], ["IP Address Classes", "Class A: 1-126 (large networks). Class B: 128-191 (medium). Class C: 192-223 (small). Private: 10.x, 172.16-31.x, 192.168.x"], ["Subnet Mask", "Determines network vs host portion of IP; /24 = 255.255.255.0 (254 hosts); /16 = 255.255.0.0 (65,534 hosts)"], ["DNS", "Domain Name System; translates domain names to IP addresses; port 53; uses UDP primarily; hierarchical (root \u2192 TLD \u2192 domain)"], ["DHCP", "Dynamic Host Configuration Protocol; automatically assigns IP addresses; port 67/68; DORA process: Discover, Offer, Request, Acknowledge"], ["Common Ports", "HTTP: 80, HTTPS: 443, FTP: 20/21, SSH: 22, Telnet: 23, SMTP: 25, DNS: 53, RDP: 3389, SMB: 445"], ["Windows Command Line", "ipconfig (network info), ping (test connectivity), tracert (trace route), nslookup (DNS query), chkdsk (disk check), sfc /scannow (system files)"], ["Linux Commands", "ls (list), cd (change dir), sudo (run as root), chmod (permissions), grep (search text), apt/yum (install packages)"], ["File Systems", "NTFS: Windows, permissions, encryption, large files. FAT32: cross-platform, 4GB file limit. ext4: Linux. APFS: macOS"], ["Malware Types", "Virus (needs host file), Worm (self-replicating), Trojan (disguised), Ransomware (encrypts files), Spyware (monitors activity), Rootkit (hides deep)"], ["Encryption", "Symmetric: same key encrypts/decrypts (AES, DES). Asymmetric: public/private key pair (RSA). Hashing: one-way (SHA, MD5)"], ["802.11 Wi-Fi Standards", "802.11n (Wi-Fi 4): 600 Mbps. 802.11ac (Wi-Fi 5): 3.5 Gbps, 5GHz. 802.11ax (Wi-Fi 6): 9.6 Gbps, 2.4/5/6GHz"], ["Troubleshooting Methodology", "1) Identify problem 2) Theory of cause 3) Test theory 4) Plan of action 5) Implement 6) Verify 7) Document"], ["Printer Types", "Laser: toner, fast, high quality. Inkjet: liquid ink, photo quality, slower. Thermal: heat-sensitive paper, receipts. Impact: dot matrix, carbon copies"], ["Power Supply (PSU)", "Converts AC to DC; measured in watts; 80 Plus efficiency ratings; modular vs non-modular cables; ATX 24-pin connector"], ["Display Connectors", "HDMI: audio+video, most common. DisplayPort: high refresh, daisy-chain. VGA: analog, legacy. DVI: digital/analog, older. USB-C: modern, versatile"], ["Cloud Computing Models", "IaaS (VMs, storage), PaaS (dev platforms), SaaS (apps). Public (shared), Private (dedicated), Hybrid (mix)"], ["Virtualization", "Running multiple OS on one physical machine; hypervisor manages VMs; Type 1 (bare metal), Type 2 (hosted); saves hardware costs"], ["Mobile Device Security", "Screen lock, remote wipe, full device encryption, MDM (Mobile Device Management), biometrics, app permissions"], ["ESD Prevention", "Electrostatic Discharge can damage components; use anti-static wrist strap; touch case metal; work on anti-static mat"], ["Backup Types", "Full: everything (slow, complete). Incremental: changes since last backup (fast, complex restore). Differential: changes since last full (moderate)"]], "color": {"red": 0.353, "green": 0.784, "blue": 0.98}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "comptia-a-plus";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free AP Psychology Flashcards | Stacked</title>
   <meta name="description" content="Free AP Psychology flashcards. Key terms, theories, and psychologists. Study for the AP Psych exam online or import into Stacked." />
   <meta name="keywords" content="AP Psychology flashcards, AP Psych review, AP Psychology study cards, psychology exam prep" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,60 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "AP Psychology", "cards": [["Classical Conditioning", "Learning through association; Pavlov's dogs; neutral stimulus becomes conditioned stimulus after pairing with unconditioned stimulus"], ["Operant Conditioning", "Learning through consequences; B.F. Skinner; reinforcement increases behavior, punishment decreases behavior"], ["Maslow's Hierarchy of Needs", "Physiological \u2192 Safety \u2192 Love/Belonging \u2192 Esteem \u2192 Self-Actualization; must meet lower needs first"], ["Cognitive Dissonance", "Leon Festinger; mental discomfort from holding contradictory beliefs; people change attitudes to reduce discomfort"], ["Stanford Prison Experiment", "Philip Zimbardo (1971); students assigned guard/prisoner roles; showed power of situational forces on behavior"], ["Milgram Obedience Study", "Stanley Milgram (1963); participants administered fake shocks; 65% obeyed authority to maximum voltage level"], ["Nature vs Nurture", "Debate over whether behavior is determined by genetics (nature) or environment/experience (nurture); most traits are both"], ["Id, Ego, Superego", "Freud's personality theory; Id: pleasure principle; Ego: reality principle; Superego: moral conscience"], ["Stages of Sleep", "Stage 1-3 (NREM, progressively deeper) \u2192 REM (dreaming, brain active); cycles ~90 minutes"], ["REM Sleep", "Rapid Eye Movement; vivid dreaming occurs; brain is active; body is paralyzed; important for memory consolidation"], ["Short-term Memory", "Limited capacity (7\u00b12 items); lasts ~20-30 seconds without rehearsal; working memory model by Baddeley"], ["Long-term Memory", "Unlimited capacity and duration; explicit (declarative) and implicit (procedural); requires encoding and consolidation"], ["Bystander Effect", "People less likely to help when others are present; diffusion of responsibility; Kitty Genovese case"], ["Confirmation Bias", "Tendency to search for information that confirms existing beliefs; ignore contradictory evidence"], ["Heuristics", "Mental shortcuts for quick decisions; availability heuristic (ease of recall); representativeness heuristic (stereotypes)"], ["Fundamental Attribution Error", "Tendency to attribute others' behavior to personality rather than situational factors"], ["Piaget's Stages", "Sensorimotor (0-2) \u2192 Preoperational (2-7) \u2192 Concrete operational (7-11) \u2192 Formal operational (11+)"], ["Erikson's Psychosocial Stages", "8 stages of development from birth to death; each has a crisis: Trust vs Mistrust, Identity vs Role Confusion, etc."], ["Attachment Theory", "Bowlby/Ainsworth; secure, anxious-avoidant, anxious-resistant attachment styles; formed in infancy; affects adult relationships"], ["Fight or Flight Response", "Sympathetic nervous system activation in response to perceived threat; adrenaline release; increased heart rate"], ["Neurotransmitters", "Chemical messengers: Serotonin (mood), Dopamine (reward), GABA (inhibition), Acetylcholine (memory), Norepinephrine (arousal)"], ["Broca's Area", "Left frontal lobe; controls speech production; damage causes Broca's aphasia (can understand but can't speak fluently)"], ["Wernicke's Area", "Left temporal lobe; controls language comprehension; damage causes fluent but nonsensical speech"], ["Longitudinal Study", "Same participants studied over a long period; tracks changes over time; expensive and time-consuming"], ["Correlation vs Causation", "Correlation shows relationship between variables but does NOT prove one causes the other"], ["Placebo Effect", "Improvement in condition due to belief in treatment rather than the treatment itself"], ["DSM-5", "Diagnostic and Statistical Manual of Mental Disorders; standard classification of mental disorders; used by clinicians"], ["Schizophrenia", "Psychotic disorder; positive symptoms (hallucinations, delusions) and negative symptoms (flat affect, social withdrawal)"], ["Major Depressive Disorder", "Persistent sadness, loss of interest, sleep/appetite changes; linked to low serotonin; treated with SSRIs and therapy"], ["Big Five Personality Traits", "OCEAN: Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism"]], "color": {"red": 1.0, "green": 0.216, "blue": 0.373}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "ap-psychology";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page — it will show instructions and a tap-to-import link
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      const btn = event.target;
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; btn.textContent = 'Show QR Code'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>

@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Privacy Policy — Stacked Flashcards</title>
-  <meta name="description" content="Privacy policy for Stacked Flashcards. We do not collect, store, or share any personal user data." />
+  <meta name="description" content="How Stacked Flashcards handles your data: decks stay on your device, AI card generation sends your text to our server and AI providers, and the free version shows Google AdMob ads." />
   <link rel="canonical" href="https://stackedflashcards.com/privacy.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://stackedflashcards.com/privacy.html" />
   <meta property="og:title" content="Privacy Policy — Stacked Flashcards" />
-  <meta property="og:description" content="Privacy policy for Stacked Flashcards. We do not collect, store, or share any personal user data." />
+  <meta property="og:description" content="How Stacked Flashcards handles your data: decks stay on your device, AI card generation sends your text to our server and AI providers, and the free version shows Google AdMob ads." />
   <meta property="og:image" content="https://stackedflashcards.com/og-image.png" />
   <meta property="og:site_name" content="Stacked Flashcards" />
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Privacy Policy — Stacked Flashcards" />
-  <meta name="twitter:description" content="Privacy policy for Stacked Flashcards. We do not collect, store, or share any personal user data." />
+  <meta name="twitter:description" content="How Stacked Flashcards handles your data: decks stay on your device, AI card generation sends your text to our server and AI providers, and the free version shows Google AdMob ads." />
 
   <script type="application/ld+json">
   {
@@ -160,6 +161,23 @@
     .policy-card p:last-child {
       margin-bottom: 0;
     }
+
+    .policy-card h2 {
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 28px 0 10px;
+    }
+    .policy-card h2:first-child { margin-top: 0; }
+
+    .policy-card ul {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin: 0 0 16px 20px;
+    }
+    .policy-card li { margin-bottom: 6px; }
 
     .policy-card a {
       color: var(--purple);
@@ -309,13 +327,61 @@
 
   <main class="page-content" style="text-align: center;">
     <h1>Privacy Policy</h1>
-    <p class="effective-date">Effective Date: April 2025</p>
+    <p class="effective-date">Effective Date: December 2026</p>
 
     <div class="policy-card">
-      <p>Stacked Flashcards does not collect, store, or share any personal user data.</p>
-      <p>The app does not use analytics or user accounts at this time. All flashcard data is stored locally on your device.</p>
-      <p>The free tier of the app displays occasional ads provided by Google AdMob. AdMob may collect device identifiers and usage data for ad personalization as described in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. You can opt out of personalized ads in your device settings.</p>
-      <p>If you have any questions about this privacy policy, feel free to email us at <a href="mailto:support@stackedflashcards.com">support@stackedflashcards.com</a>.</p>
+      <h2>The short version</h2>
+      <p>Stacked has no accounts and no sign-up. Your flashcards are stored on your device. Some features send data off your device, and this page explains each one in plain language.</p>
+
+      <h2>No accounts</h2>
+      <p>You never create an account, and we do not ask for your name, email address, or phone number to use the app.</p>
+
+      <h2>Your decks stay on your device</h2>
+      <p>The decks and cards you create or import are saved in the app's storage on your iPhone or iPad. We do not have a copy of them. They may be included in your own device backups, if you use them. If you delete the app, they are deleted from the device with it.</p>
+
+      <h2>Share links and QR codes</h2>
+      <p>When you share a deck, the deck's contents (its title, cards, and color) are packed into the link or QR code itself. Anyone who has the link can read and import the deck, so only share it with people you want to have it.</p>
+      <p>The same is true for links made with the Flashcard Maker on this website. If a share link is opened in a web browser instead of the app, the full link, including the deck inside it, is sent to our web host as part of loading the page, the same way any web address is.</p>
+      <p>Links to our pre-made decks are different: they contain only the name of the deck.</p>
+
+      <h2>AI card generator</h2>
+      <p>When you use the AI card generator, the text you want turned into cards has to leave your device:</p>
+      <ul>
+        <li><strong>What is sent:</strong> the text you paste, the text recognized from a photo, or the text extracted from a PDF (up to about 24,000 characters). The photo or PDF file itself is not sent.</li>
+        <li><strong>Where it goes:</strong> to our server, which passes it to OpenAI to write the cards. If OpenAI is unavailable, our server uses Anthropic as a backup instead.</li>
+        <li><strong>What our server keeps:</strong> our server does not save your text or the cards it generates. It only records basic technical details, such as how many cards were made or that an error happened.</li>
+        <li><strong>What the AI providers keep:</strong> OpenAI and Anthropic handle the text under their own policies. See <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener">OpenAI's Privacy Policy</a> and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic's Privacy Policy</a>.</li>
+      </ul>
+      <p>As with any internet request, your IP address is visible to our server's hosting provider (Netlify), which also uses it to limit how many requests one address can make. Please do not put sensitive personal information into the AI generator.</p>
+
+      <h2>Ads in the free version</h2>
+      <p>The free version of Stacked shows ads from Google AdMob. AdMob may collect device identifiers and usage data to show and measure ads, as described in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
+      <p>Before ads load, the app asks for Apple's tracking permission. If you choose "Ask App Not to Track," the app does not get access to your device's advertising identifier. In regions where it is required, such as Europe and the UK, you are also shown Google's ad consent form first. You can change the tracking choice any time in your device's Settings under Privacy &amp; Security &gt; Tracking.</p>
+      <p>Stacked Pro has no ads.</p>
+
+      <h2>Subscriptions and the free trial</h2>
+      <p>Stacked Pro subscriptions and the 7-day free trial are handled entirely by Apple through the App Store. We never see your card number or other payment details. The app only learns from Apple whether a subscription is active.</p>
+
+      <h2>Study reminders</h2>
+      <p>If you turn on study reminders, they are scheduled on your device. Nothing is sent to us.</p>
+
+      <h2>This website</h2>
+      <p>We have not added analytics or tracking scripts to stackedflashcards.com, and the site does not set cookies or save anything in your browser's storage. The Pomodoro timer, grade calculator, and Flashcard Maker run in your browser, and what you type into them is not sent to us.</p>
+      <p>The site does load a few files from other companies, who receive your IP address and basic browser details when your browser requests them, as with any website:</p>
+      <ul>
+        <li><strong>Netlify</strong> hosts the website.</li>
+        <li><strong>Google Fonts</strong> provides the font used on every page.</li>
+        <li><strong>jsDelivr</strong> provides the QR code library used on the Flashcard Maker, QR code, and deck pages.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>Stacked is a study tool for a general audience and is not directed at children under 13. We do not knowingly collect personal information from children. If you believe a child has sent us personal information, email us and we will delete it.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>If we change how Stacked handles data, we will update this page and its effective date.</p>
+
+      <h2>Contact</h2>
+      <p>Questions about this policy? Email us at <a href="mailto:support@stackedflashcards.com">support@stackedflashcards.com</a>.</p>
     </div>
   </main>
 
@@ -328,6 +394,8 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>

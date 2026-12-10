@@ -1,0 +1,18 @@
+# Build scripts live in this repo but are not part of the website.
+# Netlify publishes the repo root as-is, so each one is forced to the 404 page
+# (the "!" is needed because the file exists). Netlify does not support
+# wildcards like /*.py, so every script is listed. Add new scripts here.
+/build-deck-data.py           /404.html  404!
+/fix-all.py                   /404.html  404!
+/generate-anatomy.py          /404.html  404!
+/generate-aws.py              /404.html  404!
+/generate-decks.py            /404.html  404!
+/generate-more-decks.py       /404.html  404!
+/generate-nursing-1.py        /404.html  404!
+/generate-nursing-2.py        /404.html  404!
+/generate-nursing-3.py        /404.html  404!
+/generate-og-image.py         /404.html  404!
+/generate-orgo.py             /404.html  404!
+
+# The old "get the app" page was merged into /import (import.html).
+/import-redirect.html         /import.html  301

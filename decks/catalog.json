@@ -44,7 +44,7 @@
     "title": "Spanish 101 \u2014 Common Phrases",
     "category": "Languages",
     "description": "Essential Spanish phrases and vocabulary for beginners. Perfect for Spanish 1 students or travelers.",
-    "card_count": 50,
+    "card_count": 51,
     "color": "#FF9F0A"
   },
   {
@@ -220,7 +220,7 @@
     "title": "Nursing Pharmacology",
     "category": "Professional",
     "description": "Major drug classes, mechanisms of action, side effects, nursing considerations, and antidotes for nursing students and NCLEX prep.",
-    "card_count": 60,
+    "card_count": 58,
     "color": "#007AFF"
   },
   {
@@ -228,7 +228,7 @@
     "title": "Nursing: Cardiac & Respiratory",
     "category": "Professional",
     "description": "Heart failure, MI assessment, EKG basics, ABG interpretation, oxygen delivery systems, chest tubes, and pulmonary conditions for nursing students.",
-    "card_count": 50,
+    "card_count": 43,
     "color": "#007AFF"
   },
   {
@@ -236,7 +236,7 @@
     "title": "Nursing: Maternal & Newborn",
     "category": "Professional",
     "description": "Pregnancy stages, labor and delivery, postpartum care, newborn assessment, and maternal-newborn complications for nursing students.",
-    "card_count": 50,
+    "card_count": 40,
     "color": "#007AFF"
   },
   {
@@ -244,7 +244,7 @@
     "title": "Nursing: Pediatric",
     "category": "Professional",
     "description": "Growth and development milestones, common pediatric conditions, medication calculations, and age-specific nursing considerations.",
-    "card_count": 50,
+    "card_count": 28,
     "color": "#007AFF"
   },
   {

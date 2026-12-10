@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="apple-itunes-app" content="app-id=6744585549" />
   <title>Free Sociology 101 Flashcards | Stacked</title>
   <meta name="description" content="Free Sociology 101 flashcards. Social structure, culture, inequality, and sociological theories. Study online or import into Stacked." />
   <meta name="keywords" content="sociology flashcards, sociology 101, intro sociology, social studies flashcards, sociology terms" />
@@ -41,7 +42,7 @@
     ]
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -251,59 +252,64 @@
         <a href="/timer.html">Pomodoro Timer</a>
         <a href="/import.html">Flashcard Maker</a>
         <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Use</a>
+        <a href="/support.html">Support</a>
       </div>
       <div class="footer-copy">&copy; 2026 Stacked Flashcards. All rights reserved.</div>
     </div>
   </footer>
 
   <script>
-    const deckData = {"title": "Sociology 101", "cards": [["Sociology", "The scientific study of human society, social behavior, and social structures"], ["Sociological Imagination", "C. Wright Mills; ability to see the connection between personal troubles and larger social issues"], ["Functionalism", "Society is a system of interconnected parts that work together; each institution serves a function; Durkheim, Parsons"], ["Conflict Theory", "Society is characterized by inequality and competition for resources; power dynamics shape social life; Karl Marx"], ["Symbolic Interactionism", "Society is constructed through everyday interactions and shared meanings; micro-level analysis; Mead, Blumer"], ["Culture", "Shared beliefs, values, norms, and material objects of a group; learned, not biological; shapes behavior"], ["Ethnocentrism", "Judging another culture by the standards of your own; believing your culture is superior"], ["Cultural Relativism", "Understanding a culture on its own terms; not judging other cultures by your own standards"], ["Socialization", "The lifelong process of learning social norms, values, and behaviors; primary agents: family, school, peers, media"], ["Social Stratification", "System by which society ranks people in a hierarchy; based on wealth, power, prestige; can be open or closed"], ["Social Mobility", "Movement between social classes; upward, downward, or horizontal; intergenerational vs intragenerational"], ["Social Class", "Group of people with similar levels of wealth, power, and prestige; upper, middle, working, lower class"], ["Deviance", "Behavior that violates social norms; can be criminal or non-criminal; defined by society, not inherent"], ["Labeling Theory", "Being labeled as deviant leads to more deviance; self-fulfilling prophecy; Becker; 'the label becomes the identity'"], ["Gender Roles", "Socially constructed expectations for behavior based on gender; vary across cultures and time periods"], ["Patriarchy", "Social system in which men hold primary power and authority; affects politics, property, family, social roles"], ["Race vs Ethnicity", "Race: socially constructed category based on physical traits. Ethnicity: shared cultural heritage, language, traditions"], ["Prejudice", "Preconceived opinion not based on reason or experience; attitude; can be positive or negative"], ["Discrimination", "Unequal treatment based on group membership; action/behavior; individual vs institutional"], ["Institutional Racism", "Racial inequality embedded in social institutions (education, justice, housing); systemic, not just individual"], ["Anomie", "Durkheim; breakdown of social norms and values; feeling of disconnection; common during rapid social change"], ["Bureaucracy", "Weber; formal organization with hierarchy, rules, specialization, impersonality; efficient but can be rigid"], ["Social Institution", "Organized pattern of beliefs and behaviors focused on meeting social needs: family, education, religion, government, economy"], ["Primary Group", "Small, close-knit group with intimate relationships; family, close friends; provides emotional support"], ["Secondary Group", "Larger, more impersonal group; goal-oriented; coworkers, classmates; less emotional connection"], ["Groupthink", "Tendency for group members to conform to consensus; suppresses critical thinking; leads to poor decisions"], ["Urbanization", "Movement of populations from rural to urban areas; driven by industrialization; creates density, diversity"], ["Globalization", "Increasing interconnection of world's economies, cultures, and populations; spread of ideas, goods, and technology"], ["Social Control", "Mechanisms society uses to enforce norms; formal (laws, police) and informal (shaming, gossip, peer pressure)"], ["Verstehen", "Weber; empathetic understanding; researchers should try to understand the meaning people attach to their actions"]], "color": {"red": 0.353, "green": 0.784, "blue": 0.98}};
+    // The deck lives in /decks/data/<slug>.json (written by build-deck-data.py).
+    // Links stay short so they fit in a QR code and under server URL limits.
+    const DECK_SLUG = "sociology-101";
+    const SHORT_LINK = 'https://stackedflashcards.com/import?deck=' + DECK_SLUG;
+    // Above this the link is cut off by servers, so only the short form is used.
+    const FULL_LINK_LIMIT = 6000;
+    // Local previews have no pretty URLs, so /import only exists on the live site.
+    const IMPORT_PATH = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '/import.html' : '/import';
 
-    function importDeck() {
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const importUrl = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      // Store import data so the redirect page can build a clickable link
-      localStorage.setItem('stacked_import_url', importUrl);
-      // Navigate to redirect page
-      window.location.href = '/import-redirect.html';
+    async function importDeck() {
+      let query = '?deck=' + DECK_SLUG;
+      try {
+        // Older app versions only understand ?stack=, so include the whole deck when it fits.
+        const res = await fetch('/decks/data/' + DECK_SLUG + '.json');
+        if (res.ok) {
+          const utf8Bytes = new TextEncoder().encode(JSON.stringify(await res.json()));
+          let binary = '';
+          for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+          const encoded = encodeURIComponent(btoa(binary));
+          if ((SHORT_LINK + '&stack=' + encoded).length < FULL_LINK_LIMIT) query += '&stack=' + encoded;
+        }
+      } catch (e) {
+        // The short link still works on its own.
+      }
+      window.location.href = IMPORT_PATH + query;
     }
 
     function toggleQR(event) {
       const qr = document.getElementById('qrcode');
-      if (qr.style.display === 'flex') { qr.style.display = 'none'; return; }
-      const stack = {
-        id: crypto.randomUUID(),
-        title: deckData.title,
-        cards: deckData.cards.map(c => ({ id: crypto.randomUUID(), front: c[0], back: c[1] })),
-        color: deckData.color
-      };
-      const json = JSON.stringify(stack);
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
-      const encoded = btoa(binary);
-      const link = 'https://stackedflashcards.com/import?stack=' + encodeURIComponent(encoded);
-      qr.innerHTML = '';
-      if (link.length > 3000) {
-        qr.innerHTML = '<p style="color: #f87171; font-size: 0.88rem;">This deck is too large for a QR code. Use the Import button instead.</p>';
-        btn.textContent = 'Hide QR Code';
-        qr.style.display = 'flex';
+      const btn = event && event.target;
+      if (qr.style.display === 'flex') {
+        qr.style.display = 'none';
+        if (btn) btn.textContent = 'Show QR Code';
         return;
       }
-      QRCode.toCanvas(link, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-        if (!err) qr.appendChild(canvas);
-      });
-      btn.textContent = 'Hide QR Code';
+      qr.textContent = '';
+      const fail = () => {
+        const p = document.createElement('p');
+        p.style.cssText = 'color: #f87171; font-size: 0.88rem;';
+        p.textContent = 'The QR code could not be created. Use the Import button instead.';
+        qr.appendChild(p);
+      };
+      if (typeof QRCode === 'undefined') {
+        fail();
+      } else {
+        QRCode.toCanvas(SHORT_LINK, { width: 200, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) fail(); else qr.appendChild(canvas);
+        });
+      }
+      if (btn) btn.textContent = 'Hide QR Code';
       qr.style.display = 'flex';
     }
   </script>
