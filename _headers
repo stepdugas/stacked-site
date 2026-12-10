@@ -1,0 +1,4 @@
+# Apple only accepts the app-link file when it is served as JSON;
+# without this Netlify serves it as plain text (the file has no extension).
+/.well-known/apple-app-site-association
+  Content-Type: application/json
