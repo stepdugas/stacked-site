@@ -106,9 +106,6 @@
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Preload fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -631,6 +628,7 @@
       margin-top: 8px;
     }
   </style>
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
 
@@ -790,7 +788,8 @@
       const progress = secondsLeft / totalSecs;
       const offset = CIRCUMFERENCE * (1 - progress);
       ring.style.strokeDashoffset = offset;
-      ring.className = 'ring-progress' + (onBreak ? ' break-ring' : '');
+      // SVG elements ignore className, so the break colour never showed.
+      ring.setAttribute('class', 'ring-progress' + (onBreak ? ' break-ring' : ''));
 
       for (let i = 0; i < 4; i++) {
         document.getElementById(`dot${i}`).className = 'dot' + (i < completedPomodoros % 4 ? ' done' : '');
@@ -804,6 +803,53 @@
       setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
+    // The clock is worked out from the time the session should end, not by counting
+    // ticks. Browsers slow ticks down in a background tab, which made the timer run late.
+    let endsAt = 0;
+    let audioCtx = null;
+
+    // Short three-note chime, made in the browser so there is no sound file to load.
+    // Browsers only allow sound after a click, so the context is created on Start.
+    function chime() {
+      if (!audioCtx) return;
+      try {
+        [0, 0.22, 0.44].forEach((delay, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = [660, 880, 1100][i];
+          const start = audioCtx.currentTime + delay;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.22);
+        });
+      } catch (e) {
+        // No sound is better than a broken timer.
+      }
+    }
+
+    function tick() {
+      secondsLeft = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      if (secondsLeft > 0) { updateDisplay(); return; }
+
+      chime();
+      if (!onBreak) {
+        completedPomodoros++;
+        showToast('Focus session done! Break started.');
+      } else {
+        showToast('Break over. Back to it!');
+      }
+      // The next session starts by itself, so nobody has to come back and press Start.
+      onBreak = !onBreak;
+      totalSecs = onBreak ? BREAK_SECS : FOCUS_SECS;
+      secondsLeft = totalSecs;
+      endsAt = Date.now() + totalSecs * 1000;
+      updateDisplay();
+    }
+
     function toggleTimer() {
       if (running) {
         clearInterval(interval);
@@ -811,39 +857,30 @@
         running = false;
         document.getElementById('startBtn').textContent = 'Resume';
       } else {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         running = true;
+        endsAt = Date.now() + secondsLeft * 1000;
         document.getElementById('startBtn').textContent = 'Pause';
-        interval = setInterval(() => {
-          secondsLeft--;
-          updateDisplay();
-
-          if (secondsLeft <= 0) {
-            clearInterval(interval);
-            interval = null;
-            running = false;
-
-            if (!onBreak) {
-              completedPomodoros++;
-              showToast('Focus session done! Take a break.');
-            } else {
-              showToast('Break over — back to it!');
-            }
-
-            onBreak = !onBreak;
-            totalSecs = onBreak ? BREAK_SECS : FOCUS_SECS;
-            secondsLeft = totalSecs;
-            document.getElementById('startBtn').textContent = 'Start';
-            updateDisplay();
-          }
-        }, 1000);
+        // Checked more than once a second so the display never skips a number.
+        interval = setInterval(tick, 250);
       }
     }
+
+    // Catch up straight away when the tab comes back into view.
+    document.addEventListener('visibilitychange', () => {
+      if (running && !document.hidden) tick();
+    });
 
     function resetTimer() {
       clearInterval(interval);
       interval = null;
       running = false;
       onBreak = false;
+      completedPomodoros = 0;
       totalSecs = FOCUS_SECS;
       secondsLeft = FOCUS_SECS;
       document.getElementById('startBtn').textContent = 'Start';

@@ -70,9 +70,6 @@
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Preload fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -404,6 +401,21 @@
 
     /* ── Shared-deck landing (shown instead of the maker for ?stack= / ?deck= links) ── */
     #sharedView { display: none; text-align: center; }
+    .maker-notice {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .part-count { color: var(--text-muted); font-size: 0.85rem; margin: -6px 0 12px; }
+    .part-qr { display: flex; justify-content: center; margin-top: 20px; }
+    .part-qr canvas { border-radius: 12px; }
+    /* A link holds the whole deck, so it is long: show a few lines and scroll the rest. */
+    .link-box { max-height: 7.5em; overflow-y: auto; }
+    [hidden] { display: none !important; }
     .shared-link #sharedView { display: block; }
     .shared-link #makerView { display: none; }
 
@@ -592,6 +604,7 @@
       margin-top: 8px;
     }
   </style>
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
 
@@ -624,8 +637,8 @@
     <section id="sharedView">
       <div class="page-header">
         <div class="page-badge">Shared Deck</div>
-        <h1>Someone shared a flashcard deck with you</h1>
-        <p class="page-subtitle">Get the Stacked app to add it to your library and start studying.</p>
+        <h1 id="sharedHeading">Someone shared a flashcard deck with you</h1>
+        <p class="page-subtitle" id="sharedLead">Get the Stacked app to add it to your library and start studying.</p>
       </div>
 
       <div class="shared-deck" id="sharedDeck" hidden>
@@ -634,10 +647,10 @@
       </div>
 
       <a class="btn-appstore" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">Get Stacked on the App Store</a>
-      <p class="shared-note">Already have Stacked? Open this link on your iPhone.</p>
+      <p class="shared-note" id="sharedHint">Already have Stacked? Open this link on your iPhone.</p>
       <button class="copy-btn" id="sharedCopyBtn" type="button" onclick="copySharedLink()">Copy Link</button>
 
-      <div class="steps-grid">
+      <div class="steps-grid" id="sharedSteps">
         <div class="step-card">
           <div class="step-number">1</div>
           <h3>Download Stacked free</h3>
@@ -684,21 +697,9 @@
     <button class="btn-generate" onclick="generateLink()">Generate Import Link & QR Code</button>
 
     <div id="output">
-      <div class="result-section">
-        <h3>Import Link</h3>
-        <div class="link-box" id="linkDisplay"></div>
-        <div class="action-buttons">
-          <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy Link</button>
-          <a id="openLink" class="open-btn" href="#">Open in App →</a>
-        </div>
-        <p class="result-note">Tap "Open in App" on your iPhone, or copy the link and paste it in Safari.</p>
-      </div>
-
-      <div class="result-section" style="text-align: center;">
-        <h3>QR Code</h3>
-        <div id="qrcode"></div>
-        <p class="result-note">Scan with your iPhone camera to import directly.</p>
-      </div>
+      <p class="maker-notice" id="skippedNote" hidden></p>
+      <p class="maker-notice" id="splitNote" hidden></p>
+      <div id="parts"></div>
     </div>
 
     </div><!-- /makerView -->
@@ -757,93 +758,172 @@
       swatchContainer.appendChild(div);
     });
 
-    function generateLink() {
-      const rawTitle = document.getElementById('stackName').value.trim();
-      const title = rawTitle || 'Imported Stack';
-      const input = document.getElementById('input').value.trim();
-      const lines = input.split('\n');
-      const cards = [];
+    // Web servers reject very long addresses, and the app can only read the deck
+    // from the link itself, so a big deck is split into several links that each
+    // stay under this length.
+    const LINK_LIMIT = 6000;
+    const LINK_PREFIX = 'https://stackedflashcards.com/import?stack=';
 
-      for (const line of lines) {
-        const parts = line.split('|');
-        if (parts.length >= 2) {
-          const front = parts[0].trim();
-          const back = parts.slice(1).join('|').trim();
-          if (front && back) {
-            cards.push({ id: crypto.randomUUID(), front, back });
-          }
-        }
-      }
+    function encodeStack(stack) {
+      // Encode UTF-8 string to base64 (compatible with Swift's Data(base64Encoded:))
+      const utf8Bytes = new TextEncoder().encode(JSON.stringify(stack));
+      let binary = '';
+      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+      return LINK_PREFIX + encodeURIComponent(btoa(binary));
+    }
 
-      if (cards.length === 0) {
-        alert('Add at least one flashcard in the format: Question | Answer');
-        return;
-      }
-
-      const stack = {
+    function makeStack(title, cards) {
+      return {
         id: crypto.randomUUID(),
         title,
         cards,
         color: { red: selectedColor.r, green: selectedColor.g, blue: selectedColor.b }
       };
-
-      const json = JSON.stringify(stack);
-      // Encode UTF-8 string to base64 (compatible with Swift's Data(base64Encoded:))
-      const utf8Bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        binary += String.fromCharCode(utf8Bytes[i]);
-      }
-      const encoded = btoa(binary);
-      generatedLink = `https://stackedflashcards.com/import?stack=${encodeURIComponent(encoded)}`;
-
-      document.getElementById('linkDisplay').textContent = generatedLink;
-      document.getElementById('openLink').href = generatedLink;
-      document.getElementById('copyBtn').textContent = 'Copy Link';
-      document.getElementById('copyBtn').classList.remove('copied');
-      document.getElementById('output').style.display = 'block';
-
-      const qrcodeEl = document.getElementById('qrcode');
-      qrcodeEl.textContent = '';
-      const qrFailed = () => {
-        const note = document.createElement('p');
-        note.className = 'result-note';
-        note.textContent = 'This deck is too large for a QR code. Share the link above instead.';
-        qrcodeEl.appendChild(note);
-      };
-      if (typeof QRCode === 'undefined') {
-        qrFailed();
-      } else {
-        QRCode.toCanvas(generatedLink, { width: 220, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
-          if (err) qrFailed(); else qrcodeEl.appendChild(canvas);
-        });
-      }
-
-      document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function copyLink() {
-      if (!generatedLink) return;
-      navigator.clipboard.writeText(generatedLink).then(() => {
-        const btn = document.getElementById('copyBtn');
+    // Packs cards into as few links as possible. A single card too long for one
+    // link still gets its own link rather than being dropped.
+    function splitIntoParts(title, cards) {
+      if (encodeStack(makeStack(title, cards)).length <= LINK_LIMIT) return [cards];
+      const longestTitle = title + ' (99 of 99)';
+      const parts = [];
+      let current = [];
+      for (const card of cards) {
+        current.push(card);
+        if (current.length > 1 && encodeStack(makeStack(longestTitle, current)).length > LINK_LIMIT) {
+          current.pop();
+          parts.push(current);
+          current = [card];
+        }
+      }
+      if (current.length) parts.push(current);
+      return parts;
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = 'Copy Link';
-          btn.classList.remove('copied');
-        }, 2000);
-      }).catch(() => {
+        setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000);
+      };
+      const fallback = () => {
         const ta = document.createElement('textarea');
-        ta.value = generatedLink;
+        ta.value = text;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = 'Copied!';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000);
+        done();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderPart(link, heading, cardCount) {
+      const section = el('div', 'result-section');
+      section.appendChild(el('h3', '', heading));
+      section.appendChild(el('p', 'part-count', cardCount + (cardCount === 1 ? ' card' : ' cards')));
+      section.appendChild(el('div', 'link-box', link));
+
+      const buttons = el('div', 'action-buttons');
+      const copyBtn = el('button', 'copy-btn', 'Copy Link');
+      copyBtn.type = 'button';
+      copyBtn.addEventListener('click', () => copyText(link, copyBtn));
+      const open = el('a', 'open-btn', 'Open in App →');
+      open.href = link;
+      buttons.appendChild(copyBtn);
+      buttons.appendChild(open);
+      section.appendChild(buttons);
+
+      const qr = el('div', 'part-qr');
+      section.appendChild(qr);
+      const qrNote = el('p', 'result-note');
+      section.appendChild(qrNote);
+      const qrFailed = () => {
+        qrNote.textContent = 'This one is too long for a QR code. Use the link instead.';
+      };
+      if (typeof QRCode === 'undefined') {
+        qrFailed();
+      } else {
+        QRCode.toCanvas(link, { width: 220, margin: 2, color: { dark: '#000', light: '#fff' } }, (err, canvas) => {
+          if (err) { qrFailed(); return; }
+          qr.appendChild(canvas);
+          qrNote.textContent = 'Scan with your iPhone camera, or tap "Open in App" on your iPhone.';
+        });
+      }
+      return section;
+    }
+
+    function generateLink() {
+      const rawTitle = document.getElementById('stackName').value.trim();
+      const title = rawTitle || 'Imported Stack';
+      const lines = document.getElementById('input').value.split('\n');
+      const cards = [];
+      const skipped = [];
+
+      lines.forEach((line, index) => {
+        if (!line.trim()) return;
+        const parts = line.split('|');
+        const front = parts[0].trim();
+        const back = parts.slice(1).join('|').trim();
+        if (parts.length >= 2 && front && back) {
+          cards.push({ id: crypto.randomUUID(), front, back });
+        } else {
+          skipped.push(index + 1);
+        }
       });
+
+      const skippedNote = document.getElementById('skippedNote');
+      const splitNote = document.getElementById('splitNote');
+      const partsEl = document.getElementById('parts');
+      const output = document.getElementById('output');
+
+      // Say which lines were left out, so a card is never lost without a word.
+      if (skipped.length) {
+        const shown = skipped.slice(0, 10).join(', ') + (skipped.length > 10 ? ' and more' : '');
+        skippedNote.textContent = (skipped.length === 1 ? 'Line ' + shown + ' was' : 'Lines ' + shown + ' were') +
+          ' left out. Each line needs a question, then |, then an answer.';
+      }
+      skippedNote.hidden = skipped.length === 0;
+      partsEl.textContent = '';
+      splitNote.hidden = true;
+
+      if (cards.length === 0) {
+        if (!skipped.length) {
+          skippedNote.textContent = 'Add at least one flashcard, written as: Question | Answer';
+          skippedNote.hidden = false;
+        }
+        output.style.display = 'block';
+        output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      const parts = splitIntoParts(title, cards);
+      const many = parts.length > 1;
+      if (many) {
+        splitNote.textContent = 'This deck is too big for one link, so it is split into ' + parts.length +
+          ' links. Open each one on your iPhone to add all ' + cards.length + ' cards.';
+        splitNote.hidden = false;
+      }
+      parts.forEach((partCards, i) => {
+        const partTitle = many ? title + ' (' + (i + 1) + ' of ' + parts.length + ')' : title;
+        const link = encodeStack(makeStack(partTitle, partCards));
+        const heading = many ? 'Link ' + (i + 1) + ' of ' + parts.length : 'Import Link';
+        partsEl.appendChild(renderPart(link, heading, partCards.length));
+      });
+
+      output.style.display = 'block';
+      output.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // ── Shared-deck landing ──
@@ -905,17 +985,33 @@
         }
       }
 
+      // The link names a deck we could not read: say so instead of promising a deck.
+      const showBrokenLink = () => {
+        document.getElementById('sharedHeading').textContent = 'This deck link doesn\u2019t work';
+        document.getElementById('sharedLead').textContent =
+          'The link may have been cut off or mistyped. Ask the person who sent it to share it again.';
+        document.getElementById('sharedSteps').hidden = true;
+        document.getElementById('sharedCopyBtn').hidden = true;
+        document.getElementById('sharedHint').hidden = true;
+      };
+
       // Short links to pre-made decks only carry a name; the deck is a static file.
       if (deckParam && /^[a-z0-9-]{1,80}$/.test(deckParam)) {
         fetch('/decks/data/' + deckParam + '.json')
           .then(res => (res.ok ? res.json() : null))
           .then(deck => {
-            if (deck && typeof deck === 'object') {
-              showSharedDeck(deck.title, Array.isArray(deck.cards) ? deck.cards.length : 0);
+            if (deck && typeof deck === 'object' && Array.isArray(deck.cards)) {
+              showSharedDeck(deck.title, deck.cards.length);
+            } else {
+              showBrokenLink();
             }
           })
+          // A network hiccup is not a broken link, so the general page stays.
           .catch(() => {});
+        return;
       }
+
+      showBrokenLink();
     })();
   </script>
 

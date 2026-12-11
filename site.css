@@ -1,0 +1,117 @@
+/*
+  Shared look for every page. Each page still carries its own <style> block for
+  layout; this file loads after it and sets the colours, type and the fixes that
+  must be the same everywhere. The palette follows the iOS app: white background,
+  dark text, soft pastel tiles, and the purple-to-blue blend kept only for the
+  logo and the main button, as in the app.
+*/
+
+:root {
+  --purple: #8e44d6;
+  --blue: #2f6fe0;
+  --green: #1a8f43;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f7fa;
+  --bg-card: #f5f5f7;
+  --border: #e5e5ea;
+  --border-hover: #c7c7cc;
+  --text-primary: #1c1c1e;
+  --text-secondary: #48484a;
+  --text-muted: #6e6e73;
+  --gradient: linear-gradient(90deg, #8e44d6, #2f6fe0);
+  --gradient-subtle: linear-gradient(0deg, #f3ecfb, #f3ecfb);
+  --glow-purple: transparent;
+  --glow-blue: transparent;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 18px;
+}
+
+/* A decorative glow wider than the screen made phones zoom the whole page out. */
+html, body { overflow-x: clip; }
+
+body {
+  /* The system font, so the site reads like the app on an iPhone. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+/* ── Top bar ── */
+nav {
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid var(--border);
+}
+.nav-links a:hover { background: rgba(0, 0, 0, 0.04); }
+.nav-hamburger span { background: var(--text-primary); }
+.nav-mobile { background: rgba(255, 255, 255, 0.98); }
+.nav-mobile a { color: var(--text-secondary); }
+.nav-mobile a:hover { color: var(--text-primary); background: rgba(0, 0, 0, 0.04); }
+.nav-mobile .mobile-cta { background: var(--gradient); color: #fff; }
+.nav-mobile .mobile-cta:hover { color: #fff; background: var(--gradient); }
+
+/* The menu button's own rule came after the phone rule and hid it again. */
+@media (max-width: 640px) {
+  .nav-hamburger { display: flex; }
+}
+
+/* ── Headlines: plain dark text. Only the logo keeps the app's colour blend. ── */
+h1,
+.hero h1 .gradient-text,
+.page-header h1,
+.timer-hero h1,
+.app-cta .gradient-text,
+.app-cta .g,
+.stat-number,
+.result-percentage {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text-primary);
+}
+.stat-number, .result-percentage { color: var(--purple); -webkit-text-fill-color: var(--purple); }
+
+/* ── Buttons and tiles: flat, no coloured glow ── */
+.btn-primary, .btn-generate, .btn-calculate, .btn-appstore, .btn-start, .btn-import, .app-cta a,
+.btn-primary:hover, .btn-start:hover {
+  box-shadow: none;
+}
+.btn-ghost, .btn-add, .copy-btn, .btn-secondary, .filter-btn {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.btn-ghost:hover, .btn-add:hover, .copy-btn:hover, .btn-secondary:hover, .filter-btn:hover {
+  background: var(--bg-card);
+}
+.filter-btn.active { color: #fff; border-color: transparent; }
+.deck-card:hover, .feature-card:hover, .tool-card:hover, .tip-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+.swatch { box-shadow: none; }
+.toast { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.ring-wrap svg { filter: none; }
+.dot { background: var(--border); }
+.dot.done { box-shadow: none; }
+
+/* ── Small labels ── */
+.badge, .deck-category, .cat-badge {
+  background: #f3ecfb;
+  border-color: #e2d3f5;
+  color: var(--purple);
+}
+.page-badge, .tool-badge, .timer-badge {
+  background: #e8f6ed;
+  border-color: #c9e9d4;
+  color: var(--green);
+}
+.copy-btn.copied { color: var(--green); border-color: #c9e9d4; }
+#error-msg, .btn-remove:hover { color: #c62828; }
+.btn-remove:hover { border-color: #c62828; background: #fdecec; }
+
+/* Content shows straight away instead of fading in as you scroll. */
+.fade-up { opacity: 1; transform: none; transition: none; }
+
+.tool-card h3 { text-align: inherit; }

@@ -419,6 +419,7 @@ TEMPLATE = """<!DOCTYPE html>
     .footer-copy{{width:100%;text-align:center;margin-top:24px;font-size:0.75rem;color:var(--text-muted)}}
     @media(max-width:640px){{nav{{padding:0 16px}}.nav-links a:not(.nav-cta){{display:none}}main{{padding:32px 16px 60px}}.card-item{{grid-template-columns:1fr;gap:6px}}.footer-inner{{justify-content:center;text-align:center}}.footer-links{{justify-content:center}}}}
   </style>
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
   <nav>

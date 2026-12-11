@@ -71,9 +71,6 @@
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Preload fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -665,7 +662,47 @@
       color: white;
       margin-top: 8px;
     }
+    /* ── Home page layout ── */
+    main { text-align: left; }
+    .home-hero {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 64px 24px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .home-hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; margin-bottom: 18px; }
+    .home-hero .hero-subtitle { margin: 0 0 28px; max-width: 520px; font-size: 1.15rem; line-height: 1.6; color: var(--text-secondary); }
+    .home-hero .hero-buttons { justify-content: flex-start; flex-wrap: wrap; }
+    .home-small { margin-top: 14px; font-size: 0.9rem; color: var(--text-muted); }
+    .home-hero-shot { width: 100%; max-width: 320px; height: auto; border-radius: 28px; justify-self: center; }
+    .shots-section, .plain-section { max-width: 1040px; margin: 0 auto; padding: 48px 24px; }
+    .shots-section h2, .plain-section h2 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 20px; }
+    .shots-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .shots-row img { width: 100%; height: auto; border-radius: 20px; display: block; }
+    .plain-lead { color: var(--text-secondary); margin: -8px 0 24px; }
+    .plain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; }
+    .plain-grid h3, .plan h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .plain-grid p { color: var(--text-secondary); line-height: 1.6; }
+    .plain-section .tools-grid { grid-template-columns: 1fr 1fr; max-width: none; }
+    .plain-section .tool-card { text-align: left; }
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+    .plan { background: var(--bg-card); border-radius: var(--radius); padding: 24px; }
+    .plan ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-secondary); line-height: 1.8; }
+    @media (max-width: 760px) {
+      .home-hero { grid-template-columns: 1fr; padding: 40px 20px 24px; gap: 32px; }
+      .home-hero .hero-buttons { flex-direction: column; align-items: stretch; text-align: center; }
+      .home-hero .hero-buttons a { justify-content: center; text-align: center; }
+      /* Screenshots become a row you swipe through. */
+      .shots-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 8px; }
+      .shots-row img { flex: 0 0 62%; scroll-snap-align: center; }
+      .plain-grid, .plan-grid, .plain-section .tools-grid { grid-template-columns: 1fr; }
+      .shots-section, .plain-section { padding: 32px 20px; }
+    }
   </style>
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
 
@@ -696,123 +733,102 @@
   <main>
 
   <!-- Hero -->
-  <section class="hero">
-    <div class="badge"><span>✦</span> Free on the App Store</div>
-    <h1>Study Smarter<br><span class="gradient-text">with Stacked</span></h1>
-    <p class="hero-subtitle">AI-powered flashcards that turn your notes, photos, and PDFs into study-ready decks. Built for the way you actually learn.</p>
-    <div class="hero-buttons">
-      <a class="btn-primary" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">
-        Download Free
-      </a>
-      <a class="btn-ghost" href="/timer.html">
-        Try the Pomodoro Timer
-      </a>
+  <section class="home-hero">
+    <div class="home-hero-text">
+      <h1>Turn your notes into flashcards.</h1>
+      <p class="hero-subtitle">Paste your notes, take a photo of a page, or upload a PDF. Stacked writes the cards, then quizzes you until you know every one.</p>
+      <div class="hero-buttons">
+        <a class="btn-primary" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">Get Stacked for iPhone and iPad</a>
+        <a class="btn-ghost" href="/decks.html">Browse 43 free decks</a>
+      </div>
+      <p class="home-small">Free to download. Your first AI deck is free.</p>
+    </div>
+    <img class="home-hero-shot" src="/img/app-01.jpg" width="600" height="1304" alt="Stacked turning pasted biology notes into flashcards on an iPhone" />
+  </section>
+
+  <!-- Screenshots -->
+  <section class="shots-section" aria-label="Screenshots of the app">
+    <h2>What it looks like</h2>
+    <div class="shots-row">
+      <img src="/img/app-02.jpg" width="600" height="1304" loading="lazy" alt="Quiz mode showing a question and its answer" />
+      <img src="/img/app-03.jpg" width="600" height="1304" loading="lazy" alt="Quiz score screen showing 7 of 8 correct" />
+      <img src="/img/app-04.jpg" width="600" height="1304" loading="lazy" alt="Three ways to make a deck: paste text, scan a photo, or upload a PDF" />
+      <img src="/img/app-05.jpg" width="600" height="1304" loading="lazy" alt="Home screen with a color-coded stack for each subject" />
     </div>
   </section>
 
-  <!-- Stats -->
-  <div class="stats-bar fade-up">
-    <div class="stat">
-      <div class="stat-number">AI-Powered</div>
-      <div class="stat-label">Card Generation</div>
-    </div>
-    <div class="stat">
-      <div class="stat-number">43</div>
-      <div class="stat-label">Pre-Made Decks</div>
-    </div>
-    <div class="stat">
-      <div class="stat-number">Free</div>
-      <div class="stat-label">With Pro Upgrade</div>
-    </div>
-  </div>
-
-  <!-- Features -->
-  <section class="features-section fade-up">
-    <div class="section-header">
-      <div class="section-tag">Features</div>
-      <h2>Everything you need to ace your exams</h2>
-      <p>Stacked replaces notebooks, flashcard packs, and study apps with one intelligent tool.</p>
-    </div>
-    <div class="feature-grid">
-      <a class="feature-card" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">
-        <div class="feature-icon">✨</div>
-        <h3>AI Flashcards</h3>
-        <p>Paste your notes, scan a photo, or upload a PDF — AI turns your content into a study-ready deck in seconds. Available in the app.</p>
-        <div class="card-arrow">Get the app →</div>
-      </a>
-      <a class="feature-card" href="/import.html">
-        <div class="feature-icon">📤</div>
-        <h3>Share Any Stack</h3>
-        <p>Send a link or QR code and your study partner imports your entire deck instantly — no account needed. Sharing from the app is a Pro feature; the web Flashcard Maker is free for everyone.</p>
-        <div class="card-arrow">Build a shareable deck →</div>
-      </a>
-      <a class="feature-card" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">
-        <div class="feature-icon">🎨</div>
-        <h3>Make It Yours</h3>
-        <p>Pick from color packs, rename stacks, and edit cards so your flashcards feel personal and motivating.</p>
-        <div class="card-arrow">Get the app →</div>
-      </a>
-      <a class="feature-card" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">
-        <div class="feature-icon">⚡</div>
-        <h3>Zero Distractions</h3>
-        <p>Pro members study ad-free with unlimited AI access, deck sharing from the app, and full customization.</p>
-        <div class="card-arrow">Unlock Pro →</div>
-      </a>
+  <!-- What you can do -->
+  <section class="plain-section">
+    <h2>What you can do with it</h2>
+    <div class="plain-grid">
+      <div>
+        <h3>Make a deck from what you already have</h3>
+        <p>Lecture notes, a textbook page, a PDF from class. Review the cards before you save them and delete any you don&rsquo;t want.</p>
+      </div>
+      <div>
+        <h3>Quiz yourself</h3>
+        <p>See the question, reveal the answer, and mark what you know. Then retry only the ones you missed.</p>
+      </div>
+      <div>
+        <h3>Keep subjects apart</h3>
+        <p>Every stack gets its own color, so Biology and Spanish are easy to tell apart at a glance. Decks are saved on your device.</p>
+      </div>
+      <div>
+        <h3>Swap decks with classmates</h3>
+        <p>Send a link or a QR code and they get the whole deck. No account needed on either side.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Free Tools (Ghost Marketing) -->
-  <section class="tools-section fade-up">
-    <div class="section-header">
-      <div class="section-tag">Free Study Tools</div>
-      <h2>Use these right now — no download needed</h2>
-      <p>Free tools built for students who are serious about studying. Use them on any device, anytime.</p>
-    </div>
+  <!-- Free tools -->
+  <section class="plain-section">
+    <h2>Free tools on this site</h2>
+    <p class="plain-lead">These work in any browser. No download and no sign-up.</p>
     <div class="tools-grid">
-      <a class="tool-card" href="/timer.html">
-        <div class="tool-icon">🍅</div>
-        <h3>Pomodoro Timer</h3>
-        <p>25 minutes of focused study, 5 minute break. The scientifically-backed technique used by top students.</p>
-        <span class="tool-badge">Free — No Sign Up</span>
+      <a class="tool-card" href="/decks.html">
+        <h3>43 ready-made decks</h3>
+        <p>SAT and GRE vocabulary, AP exams, anatomy, nursing, languages and more. Read them here or add them to the app.</p>
       </a>
       <a class="tool-card" href="/import.html">
-        <div class="tool-icon">📝</div>
         <h3>Flashcard Maker</h3>
-        <p>Build a flashcard deck on the web and import it directly into the app with a link or QR code.</p>
-        <span class="tool-badge">Free — No Sign Up</span>
+        <p>Type your cards on a computer, then send the deck to your iPhone with a link or QR code.</p>
+      </a>
+      <a class="tool-card" href="/timer.html">
+        <h3>Pomodoro Timer</h3>
+        <p>25 minutes of study, 5 minutes off, with a chime when each one ends.</p>
+      </a>
+      <a class="tool-card" href="/grade-calculator.html">
+        <h3>Grade Calculator</h3>
+        <p>Enter your scores and what each one is worth to see your course grade.</p>
       </a>
     </div>
   </section>
 
   <!-- Free vs Pro -->
-  <section class="features-section fade-up">
-    <div class="section-header">
-      <div class="section-tag">Plans</div>
-      <h2>Free forever. Pro when you're ready.</h2>
-      <p>Start studying for free. Upgrade to Pro to unlock the full experience.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="feature-card" style="cursor: default;">
-        <div class="feature-icon">🆓</div>
+  <section class="plain-section">
+    <h2>Free and Pro</h2>
+    <div class="plan-grid">
+      <div class="plan">
         <h3>Free</h3>
-        <p>Create and study flashcard decks. Import any of the 43 pre-made decks, or decks shared with you. Try AI with one free generated deck. Ads between study sessions.</p>
+        <ul>
+          <li>Make and study as many decks as you like</li>
+          <li>Add any of the 43 ready-made decks, or decks shared with you</li>
+          <li>One AI-made deck to try it</li>
+          <li>Ads between study sessions</li>
+        </ul>
       </div>
-      <a class="feature-card" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">
-        <div class="feature-icon">⚡</div>
+      <div class="plan">
         <h3>Pro</h3>
-        <p>Everything in Free, plus: unlimited AI flashcard generation, ad-free studying, deck sharing from the app, and full customization.</p>
-        <div class="card-arrow">Unlock Pro →</div>
-      </a>
+        <ul>
+          <li>Unlimited AI decks</li>
+          <li>No ads</li>
+          <li>Share your decks from the app</li>
+          <li>Full customization</li>
+        </ul>
+        <p class="home-small">Starts with a 7-day free trial. Billed through Apple.</p>
+      </div>
     </div>
-  </section>
-
-  <!-- Import CTA -->
-  <section class="import-cta-section fade-up">
-    <div class="cta-box">
-      <h2>Build a deck on the web</h2>
-      <p>Type your flashcards, pick a color, and get an import link + QR code — opens directly in the app.</p>
-      <a class="btn-ghost" href="/import.html">Open Flashcard Maker →</a>
-    </div>
+    <a class="btn-primary" href="https://apps.apple.com/app/id6744585549" target="_blank" rel="noopener">Get Stacked on the App Store</a>
   </section>
 
   </main>
@@ -834,18 +850,6 @@
     </div>
   </footer>
 
-  <script>
-    // Scroll-triggered fade-in
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-  </script>
 
 </body>
 </html>
